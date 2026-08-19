@@ -1,0 +1,51 @@
+# Интерфейс для настройки процента ТНП
+# Примечание: Для полноценной работы требуется модификация country_production.gui из оригинальной игры
+
+window = {
+    name = "pop_cg_slider_window"
+    position = { x = 400 y = 300 }
+    size = { width = 400 height = 200 }
+    background = {
+        name = "background"
+        textureFile = "gfx/interface/window_background.dds"
+    }
+    
+    # Заголовок окна
+    text = {
+        name = "title_text"
+        text = "pop_cg.3.title"
+        position = { x = 20 y = 10 }
+        font = "vic_header_font"
+        color = { 255 255 255 255 }
+    }
+    
+    # Текущее значение процента
+    text = {
+        name = "current_percent_text"
+        text = "$country_cg_current_percent$"
+        position = { x = 20 y = 50 }
+        font = "vic_header_font"
+        color = { 255 255 255 255 }
+    }
+    
+    # Ползунок настройки
+    slider = {
+        name = "cg_percent_slider"
+        position = { x = 20 y = 80 }
+        size = { width = 360 height = 20 }
+        min_value = 0
+        max_value = 50
+        step_size = 1
+        variable = "country_cg_min_percent"
+        on_change = "update_cg_slider_effect"
+    }
+    
+    # Кнопка "Применить"
+    button = {
+        name = "apply_button"
+        text = "Применить"
+        position = { x = 150 y = 150 }
+        size = { width = 100 height = 30 }
+        action = "close_pop_cg_window"
+    }
+}
