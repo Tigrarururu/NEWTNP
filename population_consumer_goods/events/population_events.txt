@@ -2,84 +2,84 @@ namespace = pop_cg
 
 # Событие: Дефицит товаров народного потребления
 country_event = {
-    id = pop_cg.1
-    title = "pop_cg.1.title"
-    desc = "pop_cg.1.desc"
-    picture = GFX_report_event_civilian
-    
-    is_triggered_only = yes
-    
-    immediate = {
-        log = "[GetDateText]: [This.GetName] получил уведомление о дефиците ТНП"
-    }
-    
-    option = {
-        name = "pop_cg.1.a"
-        # Игрок может увеличить производство ТНП
-        add_timed_idea = {
-            idea = pop_cg_shortage_penalty
-            days = 90
-        }
-    }
+	id = pop_cg.1
+	title = pop_cg.1.title
+	desc = pop_cg.1.desc
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		log = "[GetDateText]: [This.GetName] получил уведомление о дефиците ТНП"
+	}
+	
+	option = {
+		name = pop_cg.1.a
+		# Игрок может увеличить производство ТНП
+		add_timed_idea = {
+			idea = pop_cg_shortage_penalty
+			days = 90
+		}
+	}
 }
 
 # Событие: Избыток товаров народного потребления
 country_event = {
-    id = pop_cg.2
-    title = "pop_cg.2.title"
-    desc = "pop_cg.2.desc"
-    picture = GFX_report_event_civilian
-    
-    is_triggered_only = yes
-    
-    trigger = {
-        check_variable = { country_cg_factories_actual < -5 } # Значительный избыток
-    }
-    
-    option = {
-        name = "pop_cg.2.a"
-        # Бонус к росту населения
-        add_timed_idea = {
-            idea = pop_cg_surplus_bonus
-            days = 180
-        }
-    }
+	id = pop_cg.2
+	title = pop_cg.2.title
+	desc = pop_cg.2.desc
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	trigger = {
+		check_variable = { country_cg_factories_actual > country_cg_factories_needed }
+	}
+	
+	option = {
+		name = pop_cg.2.a
+		# Бонус к росту населения
+		add_timed_idea = {
+			idea = pop_cg_surplus_bonus
+			days = 180
+		}
+	}
 }
 
 # Событие: Настройка процента ТНП (открывает интерфейс)
 country_event = {
-    id = pop_cg.3
-    title = "pop_cg.3.title"
-    desc = "pop_cg.3.desc"
-    picture = GFX_report_event_factory
-    
-    is_triggered_only = yes
-    
-    immediate = {
-        update_cg_slider = yes
-    }
-    
-    option = {
-        name = "pop_cg.3.a"
-        # Уменьшить процент
-        if = {
-            limit = { check_variable = { country_cg_min_percent > 0 } }
-            subtract_from_variable = { country_cg_min_percent = 1 }
-        }
-        ai_will_do = { factor = 0.3 }
-    }
-    
-    option = {
-        name = "pop_cg.3.b"
-        # Увеличить процент
-        add_to_variable = { country_cg_min_percent = 1 }
-        ai_will_do = { factor = 0.7 }
-    }
-    
-    option = {
-        name = "pop_cg.3.c"
-        # Сбросить к базовому значению
-        set_variable = { country_cg_min_percent = 5 }
-        ai_will_do = { factor = 0.5 }
-    }
+	id = pop_cg.3
+	title = pop_cg.3.title
+	desc = pop_cg.3.desc
+	picture = GFX_report_event_factory
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		update_cg_slider = yes
+	}
+	
+	option = {
+		name = pop_cg.3.a
+		# Уменьшить процент
+		if = {
+			limit = { check_variable = { country_cg_min_percent > 0 } }
+			subtract_from_variable = { country_cg_min_percent = 1 }
+		}
+		ai_will_do = { factor = 0.3 }
+	}
+	
+	option = {
+		name = pop_cg.3.b
+		# Увеличить процент
+		add_to_variable = { country_cg_min_percent = 1 }
+		ai_will_do = { factor = 0.7 }
+	}
+	
+	option = {
+		name = pop_cg.3.c
+		# Сбросить к базовому значению
+		set_variable = { country_cg_min_percent = 5 }
+		ai_will_do = { factor = 0.5 }
+	}
 }
