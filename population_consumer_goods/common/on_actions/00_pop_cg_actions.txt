@@ -1,0 +1,99 @@
+# On Actions для мода Dynamic Population & Consumer Goods
+
+on_startup = {
+    on_actions = { pop_cg_on_startup }
+}
+
+on_daily = {
+    on_actions = { pop_cg_daily_check }
+}
+
+on_monthly = {
+    on_actions = { pop_cg_monthly_update }
+}
+
+on_yearly = {
+    on_actions = { pop_cg_yearly_balance }
+}
+
+# Действия при старте игры
+pop_cg_on_startup = {
+    effect = {
+        if = {
+            limit = { has_global_flag = pop_cg_mod_active }
+            every_country = {
+                limit = { is_ai = no }
+                init_pop_cg_variables = yes
+            }
+        }
+    }
+}
+
+# Ежедневная проверка (легкие расчеты)
+pop_cg_daily_check = {
+    effect = {
+        if = {
+            limit = { has_global_flag = pop_cg_mod_active }
+            every_country = {
+                limit = { 
+                    is_ai = no 
+                    num_of_factories > 0
+                }
+                # Обновляем текущий процент ТНП для интерфейса
+                update_cg_slider = yes
+            }
+        }
+    }
+}
+
+# Ежемесячное обновление основных расчетов
+pop_cg_monthly_update = {
+    effect = {
+        if = {
+            limit = { has_global_flag = pop_cg_mod_active }
+            every_country = {
+                limit = { 
+                    is_ai = no 
+                    num_of_factories > 0
+                }
+                # Пересчитываем требования по населению и фабрикам
+                calculate_pop_cg_requirements = yes
+                
+                # Применяем эффекты дефицита/избытка
+                apply_pop_cg_effects = yes
+            }
+        }
+    }
+}
+
+# Ежегодный баланс населения
+pop_cg_yearly_balance = {
+    effect = {
+        if = {
+            limit = { has_global_flag = pop_cg_mod_active }
+            every_country = {
+                limit = { 
+                    is_ai = no 
+                    num_of_factories > 0
+                }
+                # Дополнительная проверка баланса населения
+                calculate_pop_cg_requirements = yes
+            }
+        }
+    }
+}
+
+# При призыве рекрутов (нужно интегрировать с оригинальными механиками)
+on_manpower_gain = {
+    on_actions = { pop_cg_manpower_spent }
+}
+
+pop_cg_manpower_spent = {
+    effect = {
+        if = {
+            limit = { has_global_flag = pop_cg_mod_active }
+            # Расходуем население из регионов
+            spend_population_on_recruits = yes
+        }
+    }
+}

@@ -1,0 +1,178 @@
+# Скриптовые эффекты для мода Dynamic Population & Consumer Goods
+
+# Инициализация переменных страны
+init_pop_cg_variables = {
+    set_variable = { root = PREV country_pop_total = 0 }
+    set_variable = { root = PREV country_cg_factories_needed = 0 }
+    set_variable = { root = PREV country_cg_factories_actual = 0 }
+    set_variable = { root = PREV country_cg_ratio = 1000000 } # По умолчанию 1 млн на фабрику
+    
+    # Получаем настройку соотношения из правил игры
+    if = {
+        limit = { has_game_rule = { rule = pop_cg_ratio_setting option = pop_cg_ratio_500k } }
+        set_variable = { root = PREV country_cg_ratio = 500000 }
+    }
+    else_if = {
+        limit = { has_game_rule = { rule = pop_cg_ratio_setting option = pop_cg_ratio_2m } }
+        set_variable = { root = PREV country_cg_ratio = 2000000 }
+    }
+    else_if = {
+        limit = { has_game_rule = { rule = pop_cg_ratio_setting option = pop_cg_ratio_5m } }
+        set_variable = { root = PREV country_cg_ratio = 5000000 }
+    }
+    
+    # Устанавливаем минимальный процент ТНП (базовый)
+    set_variable = { root = PREV country_cg_min_percent = 5 }
+}
+
+# Подсчет населения и требуемых фабрик по всем штатам
+calculate_pop_cg_requirements = {
+    set_variable = { root = PREV country_pop_total = 0 }
+    
+    # Проходим по всем штатам страны
+    every_owned_state = {
+        limit = { is_controlled_by = PREV }
+        
+        # Получаем население штата (используем manpower как базу)
+        set_temp_variable = { state_pop = manpower }
+        
+        # Если manpower слишком мал, используем базовое значение для штата
+        if = {
+            limit = { check_variable = { state_pop < 1000 } }
+            set_temp_variable = { state_pop = 10000 } # Базовое население штата
+        }
+        
+        # Добавляем к общему населению страны
+        add_to_variable = { root = PREV country_pop_total = state_pop }
+        
+        # Сохраняем население штата в переменной штата
+        set_variable = { state_population = state_pop }
+    }
+    
+    # Рассчитываем требуемое количество фабрик ТНП
+    set_variable = { root = PREV country_cg_factories_needed = country_pop_total }
+    divide_variable = { root = PREV country_cg_factories_needed = country_cg_ratio }
+    round_variable = { root = PREV country_cg_factories_needed }
+    
+    # Получаем фактическое количество фабрик ТНП
+    set_variable = { root = PREV country_cg_factories_actual = num_of_consumer_goods_factories }
+    multiply_variable = { root = PREV country_cg_factories_actual = -1 } # Инвертируем для сравнения
+    add_variable = { root = PREV country_cg_factories_actual = country_cg_factories_needed }
+    # Теперь country_cg_factories_actual = needed - actual (положительное = дефицит, отрицательное = избыток)
+}
+
+# Применение эффектов дефицита/избытка ТНП к населению
+apply_pop_cg_effects = {
+    set_temp_variable = { cg_balance = country_cg_factories_actual }
+    multiply_variable = { cg_balance = -1 } # actual - needed
+    
+    set_temp_variable = { growth_rate = 1.0 }
+    if = {
+        limit = { has_game_rule = { rule = pop_cg_growth_rate option = pop_cg_growth_slow } }
+        set_temp_variable = { growth_rate = 0.5 }
+    }
+    else_if = {
+        limit = { has_game_rule = { rule = pop_cg_growth_rate option = pop_cg_growth_fast } }
+        set_temp_variable = { growth_rate = 2.0 }
+    }
+    
+    # Рассчитываем изменение населения
+    set_temp_variable = { pop_change = 0 }
+    
+    if = {
+        limit = { check_variable = { cg_balance < 0 } } # Дефицит ТНП
+        set_temp_variable = { deficit = cg_balance }
+        multiply_variable = { deficit = -1 }
+        
+        # Потеря населения пропорциональна дефициту
+        set_temp_variable = { pop_change = deficit }
+        multiply_variable = { pop_change = 100 } # Коэффициент потерь
+        multiply_variable = { pop_change = growth_rate }
+        multiply_variable = { pop_change = -1 } # Отрицательный рост
+        
+        # Уведомление о дефиците
+        country_event = { id = pop_cg.1 days = 30 random = 7 }
+    }
+    else_if = {
+        limit = { check_variable = { cg_balance > 0 } } # Избыток ТНП
+        # Рост населения пропорционален избытку
+        set_temp_variable = { pop_change = cg_balance }
+        multiply_variable = { pop_change = 50 } # Коэффициент роста (меньше чем потери)
+        multiply_variable = { pop_change = growth_rate }
+    }
+    
+    # Применяем изменение к общему населению
+    if = {
+        limit = { check_variable = { pop_change != 0 } }
+        add_to_variable = { country_pop_total = pop_change }
+        
+        # Распределяем изменение по штатам пропорционально
+        every_owned_state = {
+            limit = { is_controlled_by = PREV }
+            set_temp_variable = { state_share = state_population }
+            divide_variable = { state_share = PREV.country_pop_total }
+            set_temp_variable = { state_change = pop_change }
+            multiply_variable = { state_change = state_share }
+            add_to_variable = { state_population = state_change }
+            
+            # Обновляем manpower штата (ограничиваем)
+            set_temp_variable = { new_manpower = state_population }
+            divide_variable = { new_manpower = 100 } # Масштабируем для manpower
+            
+            if = {
+                limit = { check_variable = { new_manpower > 50000 } }
+                set_variable = { manpower = 50000 }
+            }
+            else_if = {
+                limit = { check_variable = { new_manpower < 100 } }
+                set_variable = { manpower = 100 }
+            }
+            else = {
+                set_variable = { manpower = new_manpower }
+            }
+        }
+    }
+}
+
+# Расход населения на рекрутов
+spend_population_on_recruits = {
+    set_temp_variable = { recruits_needed = PREV.manpower }
+    
+    # Находим штат, откуда призываем
+    if = {
+        limit = { 
+            ROOT = { 
+                any_owned_state = { 
+                    is_controlled_by = ROOT 
+                    check_variable = { state_population > 1000 }
+                } 
+            } 
+        }
+        random_owned_state = {
+            limit = { 
+                is_controlled_by = ROOT 
+                check_variable = { state_population > 1000 }
+            }
+            
+            set_temp_variable = { spend_amount = recruits_needed }
+            multiply_variable = { spend_amount = 100 } # Конвертируем в единицы населения
+            
+            if = {
+                limit = { check_variable = { state_population > spend_amount } }
+                subtract_from_variable = { state_population = spend_amount }
+            }
+            else = {
+                set_variable = { state_population = 100 } # Минимум
+            }
+        }
+    }
+}
+
+# Обновление минимального процента ТНП в интерфейсе
+update_cg_slider = {
+    set_variable = { country_cg_current_percent = consumer_goods_factor }
+    multiply_variable = { country_cg_current_percent = 100 }
+    
+    # Устанавливаем минимальное значение
+    set_variable = { country_cg_min_slider = country_cg_min_percent }
+}

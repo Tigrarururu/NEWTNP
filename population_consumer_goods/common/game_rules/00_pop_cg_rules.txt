@@ -1,0 +1,67 @@
+# Правила для мода Dynamic Population & Consumer Goods
+
+pop_cg_enabled = {
+    name = "pop_cg_rule_enabled_name"
+    desc = "pop_cg_rule_enabled_desc"
+    icon = "GFX_goal_generic_consumer_goods"
+    
+    default = yes
+    
+    allow = {
+        always = yes
+    }
+    
+    on_change = {
+        set_global_flag = pop_cg_mod_active
+    }
+    
+    on_disable = {
+        remove_global_flag = pop_cg_mod_active
+    }
+}
+
+pop_cg_ratio_setting = {
+    name = "pop_cg_rule_ratio_name"
+    desc = "pop_cg_rule_ratio_desc"
+    icon = "GFX_goal_generic_production"
+    
+    default = one_million_per_factory
+    
+    option = {
+        name = "pop_cg_ratio_500k"
+        value = 500000
+    }
+    option = {
+        name = "pop_cg_ratio_1m"
+        value = 1000000
+    }
+    option = {
+        name = "pop_cg_ratio_2m"
+        value = 2000000
+    }
+    option = {
+        name = "pop_cg_ratio_5m"
+        value = 5000000
+    }
+}
+
+pop_cg_growth_rate = {
+    name = "pop_cg_rule_growth_name"
+    desc = "pop_cg_rule_growth_desc"
+    icon = "GFX_goal_generic_construction"
+    
+    default = normal
+    
+    option = {
+        name = "pop_cg_growth_slow"
+        value = 0.5
+    }
+    option = {
+        name = "pop_cg_growth_normal"
+        value = 1.0
+    }
+    option = {
+        name = "pop_cg_growth_fast"
+        value = 2.0
+    }
+}
