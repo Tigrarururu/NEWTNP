@@ -1,0 +1,76 @@
+# Scripted effects for population mechanic
+
+calculate_population_change = {
+	# This effect calculates weekly population change based on consumer goods factories
+	# Parameters: none (uses country context)
+	
+	# Get current consumer goods factor
+	# Get required consumer goods for current population
+	# Calculate difference and apply growth/decline
+	
+	every_owned_state = {
+		limit = { is_controlled_by = ROOT }
+		
+		# Calculate population change for this state
+		# Population is stored as state variable
+		
+		set_state_variable = {
+			variable = state_population_change
+			value = 0
+		}
+	}
+}
+
+apply_weekly_population_update = {
+	# Called weekly to update population across all provinces
+	
+	random_list = {
+		100 = {
+			# Apply population changes
+			every_owned_state = {
+				limit = { 
+					is_controlled_by = ROOT 
+					check_variable = {
+						variable = state_population
+						value > 0
+					}
+				}
+				
+				# Get the population change percentage
+				set_temp_variable = { temp_pop_change = state_population_change_percentage }
+				
+				# Apply the change
+				multiply_temp_variable = {
+					who = temp_pop_change
+					value = PREV.state_population
+				}
+				
+				add_to_variable = {
+					variable = state_population
+					value = temp_pop_change
+				}
+				
+				# Ensure population doesn't go below zero
+				if = {
+					limit = { check_variable = { variable = state_population value < 0 } }
+					set_variable = { variable = state_population value = 0 }
+				}
+			}
+		}
+	}
+}
+
+initialize_state_population = {
+	# Initialize population for a state based on its base values
+	# Should be called when a state is first added to the system
+	
+	set_state_variable = {
+		variable = state_population
+		value = 1000000 # Default 1 million per state, can be adjusted
+	}
+	
+	set_state_variable = {
+		variable = state_population_change_percentage
+		value = 0
+	}
+}

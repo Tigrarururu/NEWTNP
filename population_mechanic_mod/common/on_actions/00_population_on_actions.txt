@@ -1,0 +1,25 @@
+# On-action triggers for population mechanic
+
+on_weekly = {
+	events = {
+		population.1  # Weekly population update
+	}
+}
+
+on_startup = {
+	events = {
+		population.2  # Initialize population system
+	}
+}
+
+on_capitulation = {
+	events = {
+		# States will be reinitialized when controlled by new owner
+	}
+}
+
+on_peace_conference_complete = {
+	events = {
+		population.2  # Reinitialize after peace conference
+	}
+}

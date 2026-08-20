@@ -1,0 +1,219 @@
+# Events for population mechanic
+
+namespace = population
+
+# Weekly population update event
+country_event = {
+	id = population.1
+	title = population.1.title
+	desc = population.1.desc
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	fire_only_once = no
+	
+	immediate = {
+		log = "[Root.GetName]: Running weekly population update"
+		
+		# Calculate total population from all controlled states
+		set_variable = { 
+			variable = total_population 
+			value = 0 
+		}
+		
+		every_owned_state = {
+			limit = { is_controlled_by = ROOT }
+			add_to_variable = {
+				target = ROOT.total_population
+				value = state_population
+			}
+		}
+		
+		# Calculate required CG factories (1 million people per factory)
+		set_variable = {
+			variable = required_cg_factories
+			value = total_population
+		}
+		divide_variable = {
+			who = required_cg_factories
+			value = 1000000
+		}
+		
+		# Get current consumer goods factor (as percentage 0-100)
+		set_variable = {
+			variable = current_cg_factor
+			value = consumer_goods_factor
+		}
+		multiply_variable = {
+			who = current_cg_factor
+			value = 100
+		}
+		
+		# Store base consumer goods factor (minimum allowed)
+		set_variable = {
+			variable = base_consumer_goods_factor
+			value = consumer_goods_factor
+		}
+		multiply_variable = {
+			who = base_consumer_goods_factor
+			value = 100
+		}
+		
+		# Calculate difference between current and required
+		set_variable = {
+			variable = cg_difference
+			value = current_cg_factor
+		}
+		subtract_variable = {
+			who = cg_difference
+			value = required_cg_factories
+		}
+		
+		# Determine growth/decline rate based on difference
+		if = {
+			limit = { check_variable = { variable = cg_difference value >= 0 } }
+			# Excess CG - population grows
+			set_variable = {
+				variable = population_change_rate
+				value = cg_difference
+			}
+			multiply_variable = {
+				who = population_change_rate
+				value = 0.001 # 0.1% growth per excess factory
+			}
+			
+			# Cap maximum growth at 1% per week
+			if = {
+				limit = { check_variable = { variable = population_change_rate value > 0.01 } }
+				set_variable = {
+					variable = population_change_rate
+					value = 0.01
+				}
+			}
+		}
+		else = {
+			# Insufficient CG - population declines
+			set_variable = {
+				variable = population_change_rate
+				value = cg_difference
+			}
+			multiply_variable = {
+				who = population_change_rate
+				value = 0.002 # 0.2% decline per deficient factory
+			}
+			
+			# Cap maximum decline at -1% per week
+			if = {
+				limit = { check_variable = { variable = population_change_rate value < -0.01 } }
+				set_variable = {
+					variable = population_change_rate
+					value = -0.01
+				}
+			}
+		}
+		
+		# Apply changes to each state proportionally
+		every_owned_state = {
+			limit = { 
+				is_controlled_by = ROOT 
+				check_variable = { variable = state_population value > 0 }
+			}
+			
+			# Store the change percentage
+			set_state_variable = {
+				variable = state_population_change_percentage
+				value = ROOT.population_change_rate
+			}
+			
+			# Calculate actual population change
+			set_temp_variable = { temp_pop_change = state_population_change_percentage }
+			multiply_temp_variable = {
+				who = temp_pop_change
+				value = PREV.state_population
+			}
+			
+			# Apply the change
+			add_to_variable = {
+				variable = state_population
+				value = temp_pop_change
+			}
+			
+			# Ensure population doesn't go negative
+			if = {
+				limit = { check_variable = { variable = state_population value < 100 } }
+				set_variable = { variable = state_population value = 100 }
+			}
+		}
+	}
+	
+	option = {
+		name = population.1.a
+	}
+}
+
+# Event to initialize population system for a country
+country_event = {
+	id = population.2
+	title = population.2.title
+	desc = population.2.desc
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	fire_only_once = no
+	
+	immediate = {
+		log = "[Root.GetName]: Initializing population system"
+		
+		# Set country flag for population system
+		set_country_flag = population_system_active
+		
+		# Initialize slider value to current CG factor
+		set_variable = {
+			variable = cg_slider_value
+			value = consumer_goods_factor
+		}
+		multiply_variable = {
+			who = cg_slider_value
+			value = 100
+		}
+		
+		# Initialize states
+		every_owned_state = {
+			limit = { is_controlled_by = ROOT }
+			
+			# Check if already initialized
+			if = {
+				limit = { NOT = { has_state_flag = population_initialized } }
+				
+				set_state_flag = population_initialized
+				
+				# Set initial population based on state properties
+				set_state_variable = {
+					variable = state_population
+					value = 500000 # Base population
+				}
+				
+				# Add bonus based on victory points (proxy for development)
+				add_to_variable = {
+					variable = state_population
+					value = victory_points
+				}
+				multiply_variable = {
+					who = state_population
+					value = 1000
+				}
+				
+				set_state_variable = {
+					variable = state_population_change_percentage
+					value = 0
+				}
+			}
+		}
+	}
+	
+	option = {
+		name = population.2.a
+	}
+}

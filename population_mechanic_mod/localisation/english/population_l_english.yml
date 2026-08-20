@@ -1,0 +1,46 @@
+l_english:
+	# Window title
+	PopulationWindow:0 "Population Management"
+	
+	# UI Elements
+	total_population_container:0 "Total Population: §Y[Root.total_population]§!"
+	population_change_container:0 "Weekly Change: §G[Root.population_change_rate|%+-]§!"
+	required_cg_container:0 "Required CG Factories: §Y[Root.required_cg_factories]§!"
+	current_cg_container:0 "Current CG Factor: §Y[Root.current_cg_factor|%]§!"
+	min_cg_container:0 "Minimum CG Factor: §Y[Root.base_consumer_goods_factor|%]§!"
+	slider_value:0 "[Root.cg_slider_value|%]"
+	slider_label:0 "Adjust CG Factor:"
+	
+	# Buttons
+	apply_button:0 "Apply Changes"
+	reset_button:0 "Reset to Minimum"
+	close_button:0 ""
+	
+	# Info text
+	info_text:0 "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
+	
+	# Events
+	population.1.title:0 "Weekly Population Update"
+	population.1.desc:0 "Your population has been updated based on consumer goods allocation."
+	population.1.a:0 "Good"
+	
+	population.2.title:0 "Initialize Population System"
+	population.2.desc:0 "Setting up population tracking for your nation."
+	population.2.a:0 "Understood"
+	
+	# Topbar button
+	TOPBAR_POPULATION:0 "Population"
+	TOPBAR_POPULATION_TOOLTIP:0 "Open Population Management Window\nClick to view and manage your nation's population and consumer goods allocation."
+	
+	# Variables
+	total_population:0 "Total Population"
+	population_change_rate:0 "Population Change Rate"
+	required_cg_factories:0 "Required Consumer Goods Factories"
+	current_cg_factor:0 "Current Consumer Goods Factor"
+	base_consumer_goods_factor:0 "Base Consumer Goods Factor"
+	cg_slider_value:0 "CG Factor Slider Value"
+	
+	# Tooltips
+	has_sufficient_consumer_goods_tt:0 "Has sufficient consumer goods for population"
+	has_population_growth_tt:0 "Population is growing"
+	has_population_decline_tt:0 "Population is declining"
