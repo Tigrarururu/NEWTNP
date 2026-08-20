@@ -1,19 +1,13 @@
-# Population Mechanic - On Actions (HOI4 1.18+)
-
-on_weekly_pulse = {
-events = {
-population.1
-}
-}
-
-on_monthly_pulse = {
-events = {
-population.2
-}
-}
-
 on_startup = {
-events = {
-population.3
+    population.3 = yes
 }
+
+# Weekly timer for population calculation
+on_bi_weekly = {
+    population.1 = yes
+}
+
+# Monthly timer for applying population changes  
+on_monthly = {
+    population.2 = yes
 }
