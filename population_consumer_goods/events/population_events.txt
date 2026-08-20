@@ -82,4 +82,10 @@ country_event = {
 		set_variable = { country_cg_min_percent = 5 }
 		ai_will_do = { factor = 0.5 }
 	}
+	
+	option = {
+		name = pop_cg_close_button
+		# Просто закрыть окно
+		ai_will_do = { factor = 0 }
+	}
 }
