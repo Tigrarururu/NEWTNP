@@ -1,20 +1,11 @@
-# On actions для механики населения
-
 on_startup = {
-    events = {
-        population.1
-    }
+events = { population.1 }
 }
 
 on_bi_weekly = {
-    events = {
-        population.1
-        population.2
-    }
+events = { population.1 }
 }
 
 on_monthly = {
-    events = {
-        population.2
-    }
+events = { population.3 }
 }

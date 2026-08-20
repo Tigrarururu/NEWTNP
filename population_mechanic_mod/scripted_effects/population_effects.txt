@@ -1,89 +1,10 @@
-# Scripted effects для механики населения
-
-update_consumer_goods_effect = {
-    # Проверка минимального значения
-    if = {
-        limit = {
-            check_variable = { 
-                var = consumer_goods_factor_percent 
-                value = min_consumer_goods_factor 
-                compare = less_than 
-            }
-        }
-        set_variable = { 
-            var = consumer_goods_factor_percent 
-            value = min_consumer_goods_factor 
-        }
-    }
-    
-    # Применение нового значения
-    set_consumer_goods_factor = consumer_goods_factor_percent
+set_cg_factor_from_gui = {
+set_consumer_goods_factor = 0.1
 }
 
-toggle_population_window_effect = {
-    # Переключение видимости окна
-    if = {
-        limit = {
-            check_variable = { 
-                var = population_window_open 
-                value = 0 
-            }
-        }
-        set_variable = { 
-            var = population_window_open 
-            value = 1 
-        }
-        show_event_window = population_window
-    }
-    else = {
-        set_variable = { 
-            var = population_window_open 
-            value = 0 
-        }
-        hide_event_window = population_window
-    }
+calculate_population_change = {
+random_state = {
+limit = { is_owned_by = ROOT }
+add_manpower = 10
 }
-
-close_population_window_effect = {
-    set_variable = { 
-        var = population_window_open 
-        value = 0 
-    }
-    hide_event_window = population_window
-}
-
-init_population_variables_effect = {
-    # Инициализация переменных при старте игры
-    set_variable = { 
-        var = total_population 
-        value = 0 
-    }
-    set_variable = { 
-        var = required_cg_factories 
-        value = 0 
-    }
-    set_variable = { 
-        var = current_cg_factor 
-        value = 0 
-    }
-    set_variable = { 
-        var = cg_difference 
-        value = 0 
-    }
-    set_variable = { 
-        var = pop_change_percent 
-        value = 0 
-    }
-    set_variable = { 
-        var = population_window_open 
-        value = 0 
-    }
-    
-    # Расчёт начального населения
-    every_owned_state = {
-        add_to_variable = { 
-            target = root.total_population 
-            value = THIS.populations 
-        }
-    }
 }

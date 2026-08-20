@@ -1,0 +1,6 @@
+l_english:
+ POPULATION_TITLE: "Population Management"
+ POP_CURRENT_LABEL: "Current Population: [?Root.total_population|Y]"
+ POP_CHANGE_LABEL: "Weekly Change: [?Root.pop_growth_rate|%+-]"
+ POP_REQUIRED_CG_LABEL: "Required CG Factories: [?Root.required_cg_factories|Y]"
+ POP_CG_FACTOR_LABEL: "CG Factor: [?Root.current_cg_factor|%] (Min: 50%)"

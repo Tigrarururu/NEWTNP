@@ -1,148 +1,77 @@
-# Событие расчёта населения (еженедельно)
 namespace = population
 
 country_event = {
     id = population.1
-    title = "population.1.title"
-    desc = "population.1.desc"
-    picture = GFX_report_event_civilians
-    
+    title = "Population Calculation"
+    desc = "Weekly population update"
+    picture = GFX_report_event_people
     is_triggered_only = yes
-    
     immediate = {
-        # Расчёт текущего населения по всем states
-        set_variable = { var = total_population value = 0 }
-        
-        every_owned_state = {
-            add_to_variable = { 
-                target = root.total_population 
-                value = THIS.populations 
+        set_variable = { total_population = 0 }
+        random_state = {
+            limit = { is_owned_by = ROOT }
+            add_to_variable = { total_population = PREV.manpower }
+        }
+        set_variable = { required_cg_factories = total_population }
+        divide_variable = { required_cg_factories = 1000000 }
+        set_variable = { current_cg_factor = consumer_goods_factor }
+        multiply_variable = { current_cg_factor = 100 }
+        set_variable = { cg_difference = current_cg_factor }
+        subtract_from_variable = { cg_difference = 50 }
+        if = {
+            limit = { check_variable = { cg_difference > 0 } }
+            set_variable = { pop_growth_rate = cg_difference }
+            divide_variable = { pop_growth_rate = 100 }
+            random_state = {
+                limit = { is_owned_by = ROOT }
+                add_manpower = 100
+                multiply_max_manpower = 1.001
             }
         }
-        
-        # Расчёт необходимого количества ТНП фабрик (1 фабрика на 1 млн населения)
-        set_variable = { 
-            var = required_cg_factories 
-            value = total_population 
-        }
-        divide_variable = { 
-            var = required_cg_factories 
-            value = 1000000 
-        }
-        
-        # Получение текущего фактора ТНП
-        set_variable = { 
-            var = current_cg_factor 
-            value = consumer_goods_required_factories 
-        }
-        
-        # Расчёт изменения населения
-        # Если ТНП > необходимо - рост, если < - спад
-        set_variable = { 
-            var = cg_difference 
-            value = current_cg_factor 
-        }
-        subtract_from_variable = { 
-            var = cg_difference 
-            value = required_cg_factories 
-        }
-        
-        # Расчёт процента изменения (максимум +/- 1% в неделю)
-        set_variable = { 
-            var = pop_change_percent 
-            value = cg_difference 
-        }
-        multiply_variable = { 
-            var = pop_change_percent 
-            value = 0.01 
-        }
-        clamp_variable = { 
-            var = pop_change_percent 
-            min = -0.01 
-            max = 0.01 
-        }
-        
-        # Применение изменения к населению каждого state
-        every_owned_state = {
-            set_variable = { 
-                var = state_pop_change 
-                value = root.pop_change_percent 
-            }
-            multiply_variable = { 
-                var = state_pop_change 
-                value = THIS.populations 
-            }
-            add_to_variable = { 
-                var = populations 
-                value = state_pop_change 
+        else_if = {
+            limit = { check_variable = { cg_difference < 0 } }
+            set_variable = { pop_decline_rate = cg_difference }
+            multiply_variable = { pop_decline_rate = -1 }
+            divide_variable = { pop_decline_rate = 100 }
+            random_state = {
+                limit = { is_owned_by = ROOT }
+                add_manpower = -50
+                multiply_max_manpower = 0.999
             }
         }
     }
-    
-    options = {
+    option = {
         name = "OK"
     }
 }
 
-# Событие обновления интерфейса
 country_event = {
     id = population.2
-    title = "population.2.title"
-    desc = "population.2.desc"
-    
+    title = "Set Consumer Goods Factor"
+    desc = "Adjust consumer goods production"
+    picture = GFX_report_event_factory
     is_triggered_only = yes
-    
     immediate = {
-        # Обновление переменных для GUI
-        set_variable = { 
-            var = gui_current_pop 
-            value = total_population 
-        }
-        
-        set_variable = { 
-            var = gui_pop_change 
-            value = pop_change_percent 
-        }
-        multiply_variable = { 
-            var = gui_pop_change 
-            value = 100 
-        }
-        
-        set_variable = { 
-            var = gui_required_cg 
-            value = required_cg_factories 
-        }
-        
-        set_variable = { 
-            var = gui_current_cg 
-            value = current_cg_factor 
-        }
-        
-        set_variable = { 
-            var = gui_min_cg 
-            value = min_consumer_goods_factor 
+        if = {
+            limit = { has_country_flag = setting_cg_factor }
+            set_consumer_goods_factor = 0.1
+            clr_country_flag = setting_cg_factor
         }
     }
-    
-    options = {
+    option = {
         name = "OK"
     }
 }
 
-# Событие изменения процента ТНП
 country_event = {
     id = population.3
-    title = "population.3.title"
-    desc = "population.3.desc"
-    
+    title = "Update Population GUI"
+    desc = "Refresh population data display"
+    picture = GFX_report_event_generic
     is_triggered_only = yes
-    
     immediate = {
-        # Установка нового процента ТНП из переменной
-        set_consumer_goods_factor = consumer_goods_factor_percent
     }
-    
-    options = {
+    option = {
         name = "OK"
     }
 }
