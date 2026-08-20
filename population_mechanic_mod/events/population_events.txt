@@ -1,0 +1,77 @@
+namespace = population
+
+country_event = {
+    id = population.1
+    title = "Population Calculation"
+    desc = "Weekly population update"
+    picture = GFX_report_event_people
+    is_triggered_only = yes
+    immediate = {
+        set_variable = { total_population = 0 }
+        random_state = {
+            limit = { is_owned_by = ROOT }
+            add_to_variable = { total_population = PREV.manpower }
+        }
+        set_variable = { required_cg_factories = total_population }
+        divide_variable = { required_cg_factories = 1000000 }
+        set_variable = { current_cg_factor = consumer_goods_factor }
+        multiply_variable = { current_cg_factor = 100 }
+        set_variable = { cg_difference = current_cg_factor }
+        subtract_from_variable = { cg_difference = 50 }
+        if = {
+            limit = { check_variable = { cg_difference > 0 } }
+            set_variable = { pop_growth_rate = cg_difference }
+            divide_variable = { pop_growth_rate = 100 }
+            random_state = {
+                limit = { is_owned_by = ROOT }
+                add_manpower = 100
+                multiply_max_manpower = 1.001
+            }
+        }
+        else_if = {
+            limit = { check_variable = { cg_difference < 0 } }
+            set_variable = { pop_decline_rate = cg_difference }
+            multiply_variable = { pop_decline_rate = -1 }
+            divide_variable = { pop_decline_rate = 100 }
+            random_state = {
+                limit = { is_owned_by = ROOT }
+                add_manpower = -50
+                multiply_max_manpower = 0.999
+            }
+        }
+    }
+    option = {
+        name = "OK"
+    }
+}
+
+country_event = {
+    id = population.2
+    title = "Set Consumer Goods Factor"
+    desc = "Adjust consumer goods production"
+    picture = GFX_report_event_factory
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = setting_cg_factor }
+            set_consumer_goods_factor = 0.1
+            clr_country_flag = setting_cg_factor
+        }
+    }
+    option = {
+        name = "OK"
+    }
+}
+
+country_event = {
+    id = population.3
+    title = "Update Population GUI"
+    desc = "Refresh population data display"
+    picture = GFX_report_event_generic
+    is_triggered_only = yes
+    immediate = {
+    }
+    option = {
+        name = "OK"
+    }
+}

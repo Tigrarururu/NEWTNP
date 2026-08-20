@@ -1,0 +1,11 @@
+on_startup = {
+events = { population.1 }
+}
+
+on_bi_weekly = {
+events = { population.1 }
+}
+
+on_monthly = {
+events = { population.3 }
+}

@@ -1,0 +1,10 @@
+set_cg_factor_from_gui = {
+set_consumer_goods_factor = 0.1
+}
+
+calculate_population_change = {
+random_state = {
+limit = { is_owned_by = ROOT }
+add_manpower = 10
+}
+}

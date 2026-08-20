@@ -1,0 +1,81 @@
+windowType = {
+    name = "topbar_population_button"
+    position = { x = 900 y = 5 }
+    size = { width = 60 height = 30 }
+    button = {
+        name = "population_btn"
+        position = { x = 0 y = 0 }
+        size = { width = 60 height = 30 }
+        Text = "POP"
+        action = "toggle_window population_window"
+    }
+}
+containerWindowType = {
+    name = "population_window"
+    position = { x = 400 y = 100 }
+    size = { width = 400 height = 300 }
+    moveable = yes
+    hidden = yes
+    background = {
+        name = "bg"
+        position = { x = 0 y = 0 }
+        size = { width = 400 height = 300 }
+        sprite = "GFX_decals_main"
+    }
+    instantTextBoxType = {
+        name = "title"
+        position = { x = 10 y = 10 }
+        font = "vds_16"
+        text = "POPULATION_TITLE"
+        max_length = 50
+        fixedSize = yes
+    }
+    instantTextBoxType = {
+        name = "current_pop_label"
+        position = { x = 10 y = 50 }
+        font = "vds_12"
+        text = "POP_CURRENT_LABEL"
+        max_length = 100
+        fixedSize = yes
+    }
+    instantTextBoxType = {
+        name = "pop_change_label"
+        position = { x = 10 y = 80 }
+        font = "vds_12"
+        text = "POP_CHANGE_LABEL"
+        max_length = 100
+        fixedSize = yes
+    }
+    instantTextBoxType = {
+        name = "required_cg_label"
+        position = { x = 10 y = 110 }
+        font = "vds_12"
+        text = "POP_REQUIRED_CG_LABEL"
+        max_length = 100
+        fixedSize = yes
+    }
+    instantTextBoxType = {
+        name = "cg_factor_label"
+        position = { x = 10 y = 140 }
+        font = "vds_12"
+        text = "POP_CG_FACTOR_LABEL"
+        max_length = 100
+        fixedSize = yes
+    }
+    slider = {
+        name = "cg_slider"
+        position = { x = 10 y = 180 }
+        size = { width = 300 height = 20 }
+        min_value = 0.0
+        max_value = 1.0
+        step_size = 0.01
+        action = "set_consumer_goods_factor"
+    }
+    button = {
+        name = "close_btn"
+        position = { x = 350 y = 10 }
+        size = { width = 40 height = 20 }
+        Text = "X"
+        action = "close_window population_window"
+    }
+}
