@@ -1,16 +1,17 @@
-# GUI for Population Mechanic - Main Window
+# GUI for Population Mechanic - Main Window (HOI4 1.18+)
 
-PopulationWindow = {
-	name = "PopulationWindow"
+windowType = {
+	name = "population_window"
 	position = { x = 400 y = 150 }
 	size = { width = 600 height = 450 }
+	moveable = yes
 	
 	background = {
 		name = "background"
 		quadTextureSprite = "GFX_outliner_background"
 	}
 	
-	# Window title
+	# Window title bar
 	containerWindowType = {
 		name = "title_bar"
 		position = { x = 0 y = 0 }
@@ -27,7 +28,7 @@ PopulationWindow = {
 		position = { x = 570 y = 5 }
 		sprite = "GFX_close_button"
 		clicksound = UI_click
-		effect = "close_window"
+		effect = "close"
 	}
 	
 	# Total Population Display
@@ -36,7 +37,7 @@ PopulationWindow = {
 		position = { x = 20 y = 50 }
 		size = { width = 560 height = 40 }
 		
-		text = "Total Population: [Root.total_population|Y]"
+		text = "Total Population: [?Root.total_population|Y]"
 		font = "malgun_goth_16"
 		color = { 1 1 1 1 }
 	}
@@ -47,7 +48,7 @@ PopulationWindow = {
 		position = { x = 20 y = 100 }
 		size = { width = 560 height = 40 }
 		
-		text = "Weekly Change: [Root.population_change_rate|%+-]"
+		text = "Weekly Change: [?Root.population_change_rate|%+-]"
 		font = "malgun_goth_16"
 		color = { 1 1 1 1 }
 	}
@@ -58,7 +59,7 @@ PopulationWindow = {
 		position = { x = 20 y = 150 }
 		size = { width = 560 height = 40 }
 		
-		text = "Required CG Factories: [Root.required_cg_factories|Y]"
+		text = "Required CG Factories: [?Root.required_cg_factories|Y]"
 		font = "malgun_goth_16"
 		color = { 1 1 1 1 }
 	}
@@ -69,7 +70,7 @@ PopulationWindow = {
 		position = { x = 20 y = 200 }
 		size = { width = 560 height = 40 }
 		
-		text = "Current CG Factor: [Root.current_cg_factor|%]"
+		text = "Current CG Factor: [?Root.current_cg_factor|%]"
 		font = "malgun_goth_16"
 		color = { 1 1 1 1 }
 	}
@@ -80,7 +81,7 @@ PopulationWindow = {
 		position = { x = 20 y = 240 }
 		size = { width = 560 height = 40 }
 		
-		text = "Minimum CG Factor: [Root.base_consumer_goods_factor|%]"
+		text = "Minimum CG Factor: [?Root.base_consumer_goods_factor|%]"
 		font = "malgun_goth_16"
 		color = { 1 1 1 1 }
 	}
@@ -116,7 +117,7 @@ PopulationWindow = {
 		position = { x = 430 y = 315 }
 		size = { width = 100 height = 20 }
 		
-		text = "[Root.cg_slider_value|%]"
+		text = "[?Root.cg_slider_value|%]"
 		font = "malgun_goth_14"
 		color = { 1 1 1 1 }
 	}
@@ -156,5 +157,28 @@ PopulationWindow = {
 		text = "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
 		font = "malgun_goth_11"
 		color = { 0.8 0.8 0.8 1 }
+	}
+}
+
+# Topbar button definition
+containerWindowType = {
+	name = "population_topbar_button"
+	position = { x = 800 y = 5 }
+	size = { width = 40 height = 32 }
+	
+	quadTextureSprite = "GFX_topbar_button"
+	
+	textButton = {
+		name = "population_btn"
+		position = { x = 5 y = 4 }
+		size = { width = 30 height = 24 }
+		
+		text = "POP"
+		font = "malgun_goth_11"
+		color = { 1 1 1 1 }
+		
+		clicksound = UI_click
+		
+		effect = "open_window = population_window"
 	}
 }

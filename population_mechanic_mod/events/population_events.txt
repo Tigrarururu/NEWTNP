@@ -1,4 +1,4 @@
-# Events for population mechanic
+# Events for population mechanic (HOI4 1.18+)
 
 namespace = population
 
@@ -14,7 +14,7 @@ country_event = {
 	fire_only_once = no
 	
 	immediate = {
-		log = "[Root.GetName]: Running weekly population update"
+		log = "[ROOT.GetName]: Running weekly population update"
 		
 		# Calculate total population from all controlled states
 		set_variable = { 
@@ -164,7 +164,7 @@ country_event = {
 	fire_only_once = no
 	
 	immediate = {
-		log = "[Root.GetName]: Initializing population system"
+		log = "[ROOT.GetName]: Initializing population system"
 		
 		# Set country flag for population system
 		set_country_flag = population_system_active
@@ -215,5 +215,98 @@ country_event = {
 	
 	option = {
 		name = population.2.a
+	}
+}
+
+# Event to apply CG factor change from GUI
+country_event = {
+	id = population.3
+	title = ""
+	desc = ""
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	fire_only_once = no
+	
+	immediate = {
+		# Get the slider value
+		set_temp_variable = { temp_cg_value = cg_slider_value }
+		divide_temp_variable = {
+			who = temp_cg_value
+			value = 100
+		}
+		
+		# Check against minimum (base consumer goods factor)
+		if = {
+			limit = {
+				check_variable = {
+					variable = temp_cg_value
+					value < consumer_goods_factor
+				}
+			}
+			# Can't go below minimum, set to minimum
+			set_variable = {
+				variable = cg_slider_value
+				value = consumer_goods_factor
+			}
+			multiply_variable = {
+				who = cg_slider_value
+				value = 100
+			}
+		}
+		else = {
+			# Apply the new CG factor - this would need a custom modifier
+			# For now, we just store the value for display
+			set_variable = {
+				variable = current_cg_factor
+				value = temp_cg_value
+			}
+			multiply_variable = {
+				who = current_cg_factor
+				value = 100
+			}
+		}
+	}
+	
+	option = {
+		name = OK
+	}
+}
+
+# Event to reset CG to minimum
+country_event = {
+	id = population.4
+	title = ""
+	desc = ""
+	picture = GFX_report_event_civilian
+	
+	is_triggered_only = yes
+	
+	fire_only_once = no
+	
+	immediate = {
+		# Reset slider to minimum (base consumer goods factor)
+		set_variable = {
+			variable = cg_slider_value
+			value = consumer_goods_factor
+		}
+		multiply_variable = {
+			who = cg_slider_value
+			value = 100
+		}
+		
+		set_variable = {
+			variable = current_cg_factor
+			value = consumer_goods_factor
+		}
+		multiply_variable = {
+			who = current_cg_factor
+			value = 100
+		}
+	}
+	
+	option = {
+		name = OK
 	}
 }

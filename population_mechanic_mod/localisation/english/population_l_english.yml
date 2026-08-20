@@ -1,20 +1,21 @@
 l_english:
 	# Window title
-	PopulationWindow:0 "Population Management"
+	population_window:0 "Population Management"
 	
 	# UI Elements
-	total_population_container:0 "Total Population: §Y[Root.total_population]§!"
-	population_change_container:0 "Weekly Change: §G[Root.population_change_rate|%+-]§!"
-	required_cg_container:0 "Required CG Factories: §Y[Root.required_cg_factories]§!"
-	current_cg_container:0 "Current CG Factor: §Y[Root.current_cg_factor|%]§!"
-	min_cg_container:0 "Minimum CG Factor: §Y[Root.base_consumer_goods_factor|%]§!"
-	slider_value:0 "[Root.cg_slider_value|%]"
+	total_population_container:0 "Total Population: §Y[?Root.total_population]§!"
+	population_change_container:0 "Weekly Change: §G[?Root.population_change_rate|%+-]§!"
+	required_cg_container:0 "Required CG Factories: §Y[?Root.required_cg_factories]§!"
+	current_cg_container:0 "Current CG Factor: §Y[?Root.current_cg_factor|%]§!"
+	min_cg_container:0 "Minimum CG Factor: §Y[?Root.base_consumer_goods_factor|%]§!"
+	slider_value:0 "[?Root.cg_slider_value|%]"
 	slider_label:0 "Adjust CG Factor:"
 	
 	# Buttons
 	apply_button:0 "Apply Changes"
 	reset_button:0 "Reset to Minimum"
 	close_button:0 ""
+	population_btn:0 "POP"
 	
 	# Info text
 	info_text:0 "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
@@ -28,9 +29,17 @@ l_english:
 	population.2.desc:0 "Setting up population tracking for your nation."
 	population.2.a:0 "Understood"
 	
+	population.3.title:0 "Apply CG Factor Change"
+	population.3.desc:0 "Consumer goods factor has been updated."
+	population.3.a:0 "OK"
+	
+	population.4.title:0 "Reset CG Factor"
+	population.4.desc:0 "Consumer goods factor has been reset to minimum."
+	population.4.a:0 "OK"
+	
 	# Topbar button
 	TOPBAR_POPULATION:0 "Population"
-	TOPBAR_POPULATION_TOOLTIP:0 "Open Population Management Window\nClick to view and manage your nation's population and consumer goods allocation."
+	TOPBAR_POPULATION_TOOLTIP:0 "Open Population Management Window\\nClick to view and manage your nation's population and consumer goods allocation."
 	
 	# Variables
 	total_population:0 "Total Population"
