@@ -48,7 +48,7 @@ set_variable = { current_cg_factor = cg_slider_value }
 
 # Calculate population change rate based on CG surplus/deficit
 set_variable = { cg_surplus = current_cg_factor }
-subtract_variable = { cg_surplus = base_consumer_goods_factor }
+subtract_variable = { var = cg_surplus value = base_consumer_goods_factor }
 
 # Population change: +1% max at +10% CG surplus, -1% max at -10% CG deficit
 set_variable = { population_change_rate = cg_surplus }

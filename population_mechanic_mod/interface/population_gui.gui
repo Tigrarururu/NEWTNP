@@ -1,7 +1,7 @@
 # GUI for Population Mechanic - Main Window (HOI4 1.18+)
 
 # Topbar button - окно кнопки, которое всегда видимо
-windowType = {
+containerWindowType = {
 name = "population_topbar_button"
 position = { x = 900 y = 5 }
 size = { width = 100 height = 32 }
@@ -28,11 +28,12 @@ effect = "open_window = population_window"
 }
 
 # Main Population Window
-windowType = {
+containerWindowType = {
 name = "population_window"
 position = { x = 400 y = 150 }
 size = { width = 600 height = 450 }
 moveable = yes
+hidden = yes
 
 background = {
 name = "background"
