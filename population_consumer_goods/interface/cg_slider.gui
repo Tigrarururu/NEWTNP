@@ -1,51 +1,99 @@
 # Интерфейс для настройки процента ТНП
-# Примечание: Для полноценной работы требуется модификация country_production.gui из оригинальной игры
+# Кнопка "Логистика" в производстве открывает это окно
 
 window = {
     name = "pop_cg_slider_window"
-    position = { x = 400 y = 300 }
-    size = { width = 400 height = 200 }
-    background = {
-        name = "background"
-        textureFile = "gfx/interface/window_background.dds"
-    }
+    position = { x = 500 y = 200 }
+    size = { width = 450 height = 250 }
+    moveable = yes
+    background = "gfx/interface/gui/window_background.dds"
     
     # Заголовок окна
     text = {
         name = "title_text"
         text = "pop_cg.3.title"
-        position = { x = 20 y = 10 }
+        position = { x = 20 y = 15 }
         font = "vic_header_font"
         color = { 255 255 255 255 }
     }
     
-    # Текущее значение процента
+    # Информация о текущем проценте ТНП
     text = {
-        name = "current_percent_text"
-        text = "$country_cg_current_percent$"
+        name = "current_percent_label"
+        text = "pop_cg_current_cg_label"
         position = { x = 20 y = 50 }
-        font = "vic_header_font"
+        font = "malgun_goth_18"
         color = { 255 255 255 255 }
     }
     
-    # Ползунок настройки
-    slider = {
-        name = "cg_percent_slider"
-        position = { x = 20 y = 80 }
-        size = { width = 360 height = 20 }
-        min_value = 0
-        max_value = 50
-        step_size = 1
-        variable = "country_cg_min_percent"
-        on_change = "update_cg_slider_effect"
+    text = {
+        name = "current_percent_value"
+        text = "$country_cg_current_percent$"
+        position = { x = 250 y = 50 }
+        font = "vic_header_font"
+        color = { 100 255 100 255 }
     }
     
-    # Кнопка "Применить"
+    # Информация о минимальном проценте
+    text = {
+        name = "min_percent_label"
+        text = "pop_cg_min_percent_label"
+        position = { x = 20 y = 90 }
+        font = "malgun_goth_18"
+        color = { 255 255 255 255 }
+    }
+    
+    text = {
+        name = "min_percent_value"
+        text = "$country_cg_min_percent$"
+        position = { x = 250 y = 90 }
+        font = "vic_header_font"
+        color = { 255 255 100 255 }
+    }
+    
+    # Ползунок настройки минимального процента
+    ranged_slider = {
+        name = "cg_min_slider"
+        position = { x = 20 y = 130 }
+        size = { width = 400 height = 30 }
+        minvalue = 0
+        maxvalue = 100
+        stepsize = 1
+        variable = "country_cg_min_percent"
+    }
+    
+    # Текст с диапазоном
+    text = {
+        name = "slider_min_text"
+        text = "0%"
+        position = { x = 20 y = 165 }
+        font = "malgun_goth_16"
+        color = { 200 200 200 255 }
+    }
+    
+    text = {
+        name = "slider_max_text"
+        text = "100%"
+        position = { x = 390 y = 165 }
+        font = "malgun_goth_16"
+        color = { 200 200 200 255 }
+    }
+    
+    # Информация о требуемых фабриках
+    text = {
+        name = "needed_factories_label"
+        text = "pop_cg_needed_factories"
+        position = { x = 20 y = 190 }
+        font = "malgun_goth_16"
+        color = { 255 255 255 255 }
+    }
+    
+    # Кнопка "Закрыть"
     button = {
-        name = "apply_button"
-        text = "Применить"
-        position = { x = 150 y = 150 }
+        name = "close_button"
+        position = { x = 175 y = 210 }
         size = { width = 100 height = 30 }
+        text = "pop_cg_close_button"
         action = "close_pop_cg_window"
     }
 }
