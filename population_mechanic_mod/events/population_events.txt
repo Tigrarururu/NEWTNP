@@ -1,312 +1,154 @@
-# Events for population mechanic (HOI4 1.18+)
-
 namespace = population
 
-# Weekly population update event
+# Weekly population calculation event
 country_event = {
-	id = population.1
-	title = population.1.title
-	desc = population.1.desc
-	picture = GFX_report_event_civilian
-	
-	is_triggered_only = yes
-	
-	fire_only_once = no
-	
-	immediate = {
-		log = "[ROOT.GetName]: Running weekly population update"
-		
-		# Calculate total population from all controlled states
-		set_variable = { 
-			variable = total_population 
-			value = 0 
-		}
-		
-		every_owned_state = {
-			limit = { is_controlled_by = ROOT }
-			add_to_variable = {
-				target = ROOT.total_population
-				value = state_population
-			}
-		}
-		
-		# Calculate required CG factories (1 million people per factory)
-		set_variable = {
-			variable = required_cg_factories
-			value = total_population
-		}
-		divide_variable = {
-			who = required_cg_factories
-			value = 1000000
-		}
-		
-		# Get current consumer goods factor (as percentage 0-100)
-		set_variable = {
-			variable = current_cg_factor
-			value = consumer_goods_factor
-		}
-		multiply_variable = {
-			who = current_cg_factor
-			value = 100
-		}
-		
-		# Store base consumer goods factor (minimum allowed)
-		set_variable = {
-			variable = base_consumer_goods_factor
-			value = consumer_goods_factor
-		}
-		multiply_variable = {
-			who = base_consumer_goods_factor
-			value = 100
-		}
-		
-		# Calculate difference between current and required
-		set_variable = {
-			variable = cg_difference
-			value = current_cg_factor
-		}
-		subtract_variable = {
-			who = cg_difference
-			value = required_cg_factories
-		}
-		
-		# Determine growth/decline rate based on difference
-		if = {
-			limit = { check_variable = { variable = cg_difference value >= 0 } }
-			# Excess CG - population grows
-			set_variable = {
-				variable = population_change_rate
-				value = cg_difference
-			}
-			multiply_variable = {
-				who = population_change_rate
-				value = 0.001 # 0.1% growth per excess factory
-			}
-			
-			# Cap maximum growth at 1% per week
-			if = {
-				limit = { check_variable = { variable = population_change_rate value > 0.01 } }
-				set_variable = {
-					variable = population_change_rate
-					value = 0.01
-				}
-			}
-		}
-		else = {
-			# Insufficient CG - population declines
-			set_variable = {
-				variable = population_change_rate
-				value = cg_difference
-			}
-			multiply_variable = {
-				who = population_change_rate
-				value = 0.002 # 0.2% decline per deficient factory
-			}
-			
-			# Cap maximum decline at -1% per week
-			if = {
-				limit = { check_variable = { variable = population_change_rate value < -0.01 } }
-				set_variable = {
-					variable = population_change_rate
-					value = -0.01
-				}
-			}
-		}
-		
-		# Apply changes to each state proportionally
-		every_owned_state = {
-			limit = { 
-				is_controlled_by = ROOT 
-				check_variable = { variable = state_population value > 0 }
-			}
-			
-			# Store the change percentage
-			set_state_variable = {
-				variable = state_population_change_percentage
-				value = ROOT.population_change_rate
-			}
-			
-			# Calculate actual population change
-			set_temp_variable = { temp_pop_change = state_population_change_percentage }
-			multiply_temp_variable = {
-				who = temp_pop_change
-				value = PREV.state_population
-			}
-			
-			# Apply the change
-			add_to_variable = {
-				variable = state_population
-				value = temp_pop_change
-			}
-			
-			# Ensure population doesn't go negative
-			if = {
-				limit = { check_variable = { variable = state_population value < 100 } }
-				set_variable = { variable = state_population value = 100 }
-			}
-		}
-	}
-	
-	option = {
-		name = population.1.a
-	}
+id = population.1
+title = "Population Weekly Update"
+desc = "Calculating population changes..."
+picture = GFX_report_event_people_speaking
+
+is_triggered_only = yes
+
+immediate = {
+log = "[Root.GetName]: Running weekly population calculation"
+
+# Calculate total population from all states
+set_variable = { total_population = 0 }
+
+every_owned_state = {
+limit = { is_core_of = ROOT }
+add_to_variable = { root.total_population = this.state_population }
 }
 
-# Event to initialize population system for a country
-country_event = {
-	id = population.2
-	title = population.2.title
-	desc = population.2.desc
-	picture = GFX_report_event_civilian
-	
-	is_triggered_only = yes
-	
-	fire_only_once = no
-	
-	immediate = {
-		log = "[ROOT.GetName]: Initializing population system"
-		
-		# Set country flag for population system
-		set_country_flag = population_system_active
-		
-		# Initialize slider value to current CG factor
-		set_variable = {
-			variable = cg_slider_value
-			value = consumer_goods_factor
-		}
-		multiply_variable = {
-			who = cg_slider_value
-			value = 100
-		}
-		
-		# Initialize states
-		every_owned_state = {
-			limit = { is_controlled_by = ROOT }
-			
-			# Check if already initialized
-			if = {
-				limit = { NOT = { has_state_flag = population_initialized } }
-				
-				set_state_flag = population_initialized
-				
-				# Set initial population based on state properties
-				set_state_variable = {
-					variable = state_population
-					value = 500000 # Base population
-				}
-				
-				# Add bonus based on victory points (proxy for development)
-				add_to_variable = {
-					variable = state_population
-					value = victory_points
-				}
-				multiply_variable = {
-					who = state_population
-					value = 1000
-				}
-				
-				set_state_variable = {
-					variable = state_population_change_percentage
-					value = 0
-				}
-			}
-		}
-	}
-	
-	option = {
-		name = population.2.a
-	}
+# Calculate required CG factories (1 factory per 1M population)
+set_variable = { required_cg_factories = total_population }
+multiply_variable = { required_cg_factories = 0.001 }
+round_variable = required_cg_factories
+
+# Get base consumer goods factor from game mechanics
+set_variable = { base_consumer_goods_factor = consumer_goods_factor }
+multiply_variable = { base_consumer_goods_factor = 100 }
+
+# Initialize slider value if not set
+if = {
+limit = { NOT = { has_variable = cg_slider_value } }
+set_variable = { cg_slider_value = base_consumer_goods_factor }
 }
 
-# Event to apply CG factor change from GUI
-country_event = {
-	id = population.3
-	title = ""
-	desc = ""
-	picture = GFX_report_event_civilian
-	
-	is_triggered_only = yes
-	
-	fire_only_once = no
-	
-	immediate = {
-		# Get the slider value
-		set_temp_variable = { temp_cg_value = cg_slider_value }
-		divide_temp_variable = {
-			who = temp_cg_value
-			value = 100
-		}
-		
-		# Check against minimum (base consumer goods factor)
-		if = {
-			limit = {
-				check_variable = {
-					variable = temp_cg_value
-					value < consumer_goods_factor
-				}
-			}
-			# Can't go below minimum, set to minimum
-			set_variable = {
-				variable = cg_slider_value
-				value = consumer_goods_factor
-			}
-			multiply_variable = {
-				who = cg_slider_value
-				value = 100
-			}
-		}
-		else = {
-			# Apply the new CG factor - this would need a custom modifier
-			# For now, we just store the value for display
-			set_variable = {
-				variable = current_cg_factor
-				value = temp_cg_value
-			}
-			multiply_variable = {
-				who = current_cg_factor
-				value = 100
-			}
-		}
-	}
-	
-	option = {
-		name = OK
-	}
+# Ensure slider cannot go below base requirement
+if = {
+limit = { 
+check_variable = { cg_slider_value < base_consumer_goods_factor }
+}
+set_variable = { cg_slider_value = base_consumer_goods_factor }
 }
 
-# Event to reset CG to minimum
+# Set current CG factor from slider
+set_variable = { current_cg_factor = cg_slider_value }
+
+# Calculate population change rate based on CG surplus/deficit
+set_variable = { cg_surplus = current_cg_factor }
+subtract_variable = { cg_surplus = base_consumer_goods_factor }
+
+# Population change: +1% max at +10% CG surplus, -1% max at -10% CG deficit
+set_variable = { population_change_rate = cg_surplus }
+multiply_variable = { population_change_rate = 0.1 }
+clamp_variable = { 
+var = population_change_rate
+min = -1 
+max = 1 
+}
+
+log = "[Root.GetName]: Total Pop=[?total_population] Required CG=[?required_cg_factories] Change Rate=[?population_change_rate]%"
+}
+
+option = {
+name = "OK"
+}
+}
+
+# Monthly population update - apply changes to states
 country_event = {
-	id = population.4
-	title = ""
-	desc = ""
-	picture = GFX_report_event_civilian
-	
-	is_triggered_only = yes
-	
-	fire_only_once = no
-	
-	immediate = {
-		# Reset slider to minimum (base consumer goods factor)
-		set_variable = {
-			variable = cg_slider_value
-			value = consumer_goods_factor
-		}
-		multiply_variable = {
-			who = cg_slider_value
-			value = 100
-		}
-		
-		set_variable = {
-			variable = current_cg_factor
-			value = consumer_goods_factor
-		}
-		multiply_variable = {
-			who = current_cg_factor
-			value = 100
-		}
-	}
-	
-	option = {
-		name = OK
-	}
+id = population.2
+title = "Monthly Population Update"
+desc = "Applying population changes to states..."
+picture = GFX_report_event_people_speaking
+
+is_triggered_only = yes
+
+immediate = {
+log = "[Root.GetName]: Running monthly population update"
+
+# Apply population change to each state proportionally
+every_owned_state = {
+limit = { 
+is_core_of = ROOT
+has_variable = state_population
+}
+
+# Calculate change for this state
+set_temp_variable = { state_change = state_population }
+multiply_variable = { state_change = root.population_change_rate }
+multiply_variable = { state_change = 0.01 }
+round_variable = state_change
+
+# Apply change
+add_to_variable = { state_population = state_change }
+
+# Ensure population doesn't go negative
+if = {
+limit = { check_variable = { state_population < 1000 } }
+set_variable = { state_population = 1000 }
+}
+
+log = "[This.GetName]: Pop changed by [?state_change] to [?state_population]"
+}
+}
+
+option = {
+name = "OK"
+}
+}
+
+# Startup event - initialize variables
+country_event = {
+id = population.3
+title = "Population System Initialization"
+desc = "Initializing population variables..."
+picture = GFX_report_event_people_speaking
+
+is_triggered_only = yes
+
+immediate = {
+log = "[Root.GetName]: Initializing population system"
+
+# Initialize total population from states
+set_variable = { total_population = 0 }
+
+every_owned_state = {
+limit = { is_core_of = ROOT }
+set_variable = { state_population = this.state_population }
+add_to_variable = { root.total_population = state_population }
+}
+
+# Calculate initial required CG
+set_variable = { required_cg_factories = total_population }
+multiply_variable = { required_cg_factories = 0.001 }
+round_variable = required_cg_factories
+
+# Set base CG factor
+set_variable = { base_consumer_goods_factor = consumer_goods_factor }
+multiply_variable = { base_consumer_goods_factor = 100 }
+
+# Initialize slider
+set_variable = { cg_slider_value = base_consumer_goods_factor }
+set_variable = { current_cg_factor = base_consumer_goods_factor }
+set_variable = { population_change_rate = 0 }
+
+log = "[Root.GetName]: Population system initialized. Total Pop=[?total_population]"
+}
+
+option = {
+name = "OK"
+}
 }

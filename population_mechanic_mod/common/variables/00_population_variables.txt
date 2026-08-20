@@ -1,7 +1,0 @@
-# Country variables for population mechanic
-
-@POPULATION_PER_CONSUMER_GOODS_FACTORY = 1000000 # 1 million people per consumer goods factory
-@POPULATION_GROWTH_RATE_BASE = 0.001 # Base growth rate per week (0.1%)
-@POPULATION_DECLINE_RATE_BASE = 0.002 # Base decline rate per week (0.2%)
-@MIN_POPULATION_CHANGE_RATE = -0.01 # Max decline per week (-1%)
-@MAX_POPULATION_CHANGE_RATE = 0.01 # Max growth per week (1%)

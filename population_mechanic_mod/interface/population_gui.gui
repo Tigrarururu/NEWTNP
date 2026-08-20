@@ -1,185 +1,189 @@
 # GUI for Population Mechanic - Main Window (HOI4 1.18+)
 
-# Topbar button definition - должен быть в начале файла, ДО windowType
+# Topbar button - окно кнопки, которое всегда видимо
+windowType = {
+name = "population_topbar_button"
+position = { x = 900 y = 5 }
+size = { width = 100 height = 32 }
+always_transparent = yes
 
-containerWindowType = {
-	name = "population_topbar_button"
-	position = { x = 800 y = 5 }
-	size = { width = 100 height = 32 }
-	
-	quadTextureSprite = "GFX_topbar_button"
-	
-	textButton = {
-		name = "population_btn"
-		position = { x = 5 y = 4 }
-		size = { width = 90 height = 24 }
-		
-		text = "POP"
-		font = "malgun_goth_11"
-		color = { 1 1 1 1 }
-		
-		clicksound = UI_click
-		
-		effect = "open_window = population_window"
-	}
+background = {
+name = "button_bg"
+quadTextureSprite = "GFX_topbar_button"
 }
 
+textButton = {
+name = "population_btn"
+position = { x = 5 y = 4 }
+size = { width = 90 height = 24 }
+
+text = "POP"
+font = "malgun_goth_11"
+color = { 1 1 1 1 }
+
+clicksound = UI_click
+
+effect = "open_window = population_window"
+}
+}
+
+# Main Population Window
 windowType = {
-	name = "population_window"
-	position = { x = 400 y = 150 }
-	size = { width = 600 height = 450 }
-	moveable = yes
-	
-	background = {
-		name = "background"
-		quadTextureSprite = "GFX_outliner_background"
-	}
-	
-	# Window title bar
-	containerWindowType = {
-		name = "title_bar"
-		position = { x = 0 y = 0 }
-		size = { width = 600 height = 35 }
-		
-		text = "Population Management"
-		font = "malgun_goth_18"
-		color = { 1 1 1 1 }
-	}
-	
-	# Close button
-	iconButton = {
-		name = "close_button"
-		position = { x = 570 y = 5 }
-		sprite = "GFX_close_button"
-		clicksound = UI_click
-		effect = "close"
-	}
-	
-	# Total Population Display
-	containerWindowType = {
-		name = "total_population_container"
-		position = { x = 20 y = 50 }
-		size = { width = 560 height = 40 }
-		
-		text = "Total Population: [?Root.total_population|Y]"
-		font = "malgun_goth_16"
-		color = { 1 1 1 1 }
-	}
-	
-	# Population Change Rate Display
-	containerWindowType = {
-		name = "population_change_container"
-		position = { x = 20 y = 100 }
-		size = { width = 560 height = 40 }
-		
-		text = "Weekly Change: [?Root.population_change_rate|%+-]"
-		font = "malgun_goth_16"
-		color = { 1 1 1 1 }
-	}
-	
-	# Required CG Factories Display
-	containerWindowType = {
-		name = "required_cg_container"
-		position = { x = 20 y = 150 }
-		size = { width = 560 height = 40 }
-		
-		text = "Required CG Factories: [?Root.required_cg_factories|Y]"
-		font = "malgun_goth_16"
-		color = { 1 1 1 1 }
-	}
-	
-	# Current CG Factor Display
-	containerWindowType = {
-		name = "current_cg_container"
-		position = { x = 20 y = 200 }
-		size = { width = 560 height = 40 }
-		
-		text = "Current CG Factor: [?Root.current_cg_factor|%]"
-		font = "malgun_goth_16"
-		color = { 1 1 1 1 }
-	}
-	
-	# Minimum CG Factor (from base game)
-	containerWindowType = {
-		name = "min_cg_container"
-		position = { x = 20 y = 240 }
-		size = { width = 560 height = 40 }
-		
-		text = "Minimum CG Factor: [?Root.base_consumer_goods_factor|%]"
-		font = "malgun_goth_16"
-		color = { 1 1 1 1 }
-	}
-	
-	# Slider Label
-	containerWindowType = {
-		name = "slider_label"
-		position = { x = 20 y = 290 }
-		size = { width = 200 height = 20 }
-		
-		text = "Adjust CG Factor:"
-		font = "malgun_goth_14"
-		color = { 1 1 1 1 }
-	}
-	
-	# Slider for adjusting CG factor
-	slider = {
-		name = "cg_factor_slider"
-		position = { x = 20 y = 315 }
-		size = { width = 400 height = 20 }
-		
-		minvalue = 0
-		maxvalue = 100
-		step = 1
-		variable = "cg_slider_value"
-		
-		onchange = "on_cg_factor_slider_change"
-	}
-	
-	# Slider value display
-	containerWindowType = {
-		name = "slider_value"
-		position = { x = 430 y = 315 }
-		size = { width = 100 height = 20 }
-		
-		text = "[?Root.cg_slider_value|%]"
-		font = "malgun_goth_14"
-		color = { 1 1 1 1 }
-	}
-	
-	# Apply button
-	textButton = {
-		name = "apply_button"
-		position = { x = 20 y = 355 }
-		size = { width = 150 height = 30 }
-		
-		text = "Apply Changes"
-		font = "malgun_goth_14"
-		color = { 1 1 1 1 }
-		
-		effect = "apply_cg_factor_change"
-	}
-	
-	# Reset to minimum button
-	textButton = {
-		name = "reset_button"
-		position = { x = 180 y = 355 }
-		size = { width = 150 height = 30 }
-		
-		text = "Reset to Minimum"
-		font = "malgun_goth_14"
-		color = { 1 1 1 1 }
-		
-		effect = "reset_cg_to_minimum"
-	}
-	
-	# Info text
-	containerWindowType = {
-		name = "info_text"
-		position = { x = 20 y = 400 }
-		size = { width = 560 height = 40 }
-		
-		text = "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
-		font = "malgun_goth_11"
-		color = { 0.8 0.8 0.8 1 }
-	}
+name = "population_window"
+position = { x = 400 y = 150 }
+size = { width = 600 height = 450 }
+moveable = yes
+
+background = {
+name = "background"
+quadTextureSprite = "GFX_outliner_background"
+}
+
+# Window title bar
+containerWindowType = {
+name = "title_bar"
+position = { x = 0 y = 0 }
+size = { width = 600 height = 35 }
+
+text = "Population Management"
+font = "malgun_goth_18"
+color = { 1 1 1 1 }
+}
+
+# Close button
+iconButton = {
+name = "close_button"
+position = { x = 570 y = 5 }
+sprite = "GFX_close_button"
+clicksound = UI_click
+effect = "close"
+}
+
+# Total Population Display
+containerWindowType = {
+name = "total_population_container"
+position = { x = 20 y = 50 }
+size = { width = 560 height = 40 }
+
+text = "Total Population: [?Root.total_population|Y]"
+font = "malgun_goth_16"
+color = { 1 1 1 1 }
+}
+
+# Population Change Rate Display
+containerWindowType = {
+name = "population_change_container"
+position = { x = 20 y = 100 }
+size = { width = 560 height = 40 }
+
+text = "Weekly Change: [?Root.population_change_rate|%+-]"
+font = "malgun_goth_16"
+color = { 1 1 1 1 }
+}
+
+# Required CG Factories Display
+containerWindowType = {
+name = "required_cg_container"
+position = { x = 20 y = 150 }
+size = { width = 560 height = 40 }
+
+text = "Required CG Factories: [?Root.required_cg_factories|Y]"
+font = "malgun_goth_16"
+color = { 1 1 1 1 }
+}
+
+# Current CG Factor Display
+containerWindowType = {
+name = "current_cg_container"
+position = { x = 20 y = 200 }
+size = { width = 560 height = 40 }
+
+text = "Current CG Factor: [?Root.current_cg_factor|%]"
+font = "malgun_goth_16"
+color = { 1 1 1 1 }
+}
+
+# Minimum CG Factor (from base game)
+containerWindowType = {
+name = "min_cg_container"
+position = { x = 20 y = 240 }
+size = { width = 560 height = 40 }
+
+text = "Minimum CG Factor: [?Root.base_consumer_goods_factor|%]"
+font = "malgun_goth_16"
+color = { 1 1 1 1 }
+}
+
+# Slider Label
+containerWindowType = {
+name = "slider_label"
+position = { x = 20 y = 290 }
+size = { width = 200 height = 20 }
+
+text = "Adjust CG Factor:"
+font = "malgun_goth_14"
+color = { 1 1 1 1 }
+}
+
+# Slider for adjusting CG factor
+slider = {
+name = "cg_factor_slider"
+position = { x = 20 y = 315 }
+size = { width = 400 height = 20 }
+
+minvalue = 0
+maxvalue = 100
+step = 1
+variable = "cg_slider_value"
+
+onchange = "on_cg_factor_slider_change"
+}
+
+# Slider value display
+containerWindowType = {
+name = "slider_value"
+position = { x = 430 y = 315 }
+size = { width = 100 height = 20 }
+
+text = "[?Root.cg_slider_value|%]"
+font = "malgun_goth_14"
+color = { 1 1 1 1 }
+}
+
+# Apply button
+textButton = {
+name = "apply_button"
+position = { x = 20 y = 355 }
+size = { width = 150 height = 30 }
+
+text = "Apply Changes"
+font = "malgun_goth_14"
+color = { 1 1 1 1 }
+
+effect = "apply_cg_factor_change"
+}
+
+# Reset to minimum button
+textButton = {
+name = "reset_button"
+position = { x = 180 y = 355 }
+size = { width = 150 height = 30 }
+
+text = "Reset to Minimum"
+font = "malgun_goth_14"
+color = { 1 1 1 1 }
+
+effect = "reset_cg_to_minimum"
+}
+
+# Info text
+containerWindowType = {
+name = "info_text"
+position = { x = 20 y = 400 }
+size = { width = 560 height = 40 }
+
+text = "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
+font = "malgun_goth_11"
+color = { 0.8 0.8 0.8 1 }
+}
 }
