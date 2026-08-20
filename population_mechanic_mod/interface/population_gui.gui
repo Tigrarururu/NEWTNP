@@ -1,170 +1,102 @@
-# Topbar button for Population Mechanic
+# Population GUI for HOI4 1.18+
+
+# Кнопка в топбаре
 windowType = {
     name = "population_topbar_button"
     position = { x = 900 y = 5 }
-    size = { width = 100 height = 32 }
-    always_transparent = yes
-    
+    size = { width = 60 height = 30 }
     background = {
-        name = "button_bg"
-        quadTextureSprite = "GFX_topbar_button"
+        name = "background"
+        color = { 0.2 0.2 0.2 1.0 }
     }
-    
-    textButton = {
-        name = "population_btn"
-        position = { x = 5 y = 4 }
-        size = { width = 90 height = 24 }
+    button = {
+        name = "pop_button"
         text = "POP"
-        font = "malgun_goth_11"
-        color = { 1 1 1 1 }
-        clicksound = UI_click
-        effect = "open_window = population_window"
+        action = "toggle_population_window"
+        orientation = center
     }
 }
 
-# Main Population Window
+# Основное окно управления населением
 containerWindowType = {
     name = "population_window"
-    position = { x = 400 y = 150 }
-    size = { width = 600 height = 450 }
+    position = { x = 400 y = 200 }
+    size = { width = 500 height = 400 }
     moveable = yes
     hidden = yes
     
     background = {
-        name = "background"
-        quadTextureSprite = "GFX_outliner_background"
+        name = "bg"
+        color = { 0.15 0.15 0.15 0.95 }
     }
     
-    # Window title bar
-    containerWindowType = {
-        name = "title_bar"
-        position = { x = 0 y = 0 }
-        size = { width = 600 height = 35 }
-        text = "Population Management"
+    # Заголовок
+    label = {
+        name = "title"
+        position = { x = 10 y = 10 }
         font = "malgun_goth_18"
-        color = { 1 1 1 1 }
+        text = "Население"
     }
     
-    # Close button
-    iconButton = {
-        name = "close_button"
-        position = { x = 570 y = 5 }
-        sprite = "GFX_close_button"
-        clicksound = UI_click
-        effect = "close"
+    # Текущее население
+    label = {
+        name = "current_pop_label"
+        position = { x = 10 y = 50 }
+        font = "arial_16"
+        text = "Текущее население: $CURRENT_POP$"
     }
     
-    # Total Population Display
-    containerWindowType = {
-        name = "total_population_container"
-        position = { x = 20 y = 50 }
-        size = { width = 560 height = 40 }
-        text = "Total Population: [?Root.total_population|Y]"
-        font = "malgun_goth_16"
-        color = { 1 1 1 1 }
+    # Процент изменения
+    label = {
+        name = "pop_change_label"
+        position = { x = 10 y = 80 }
+        font = "arial_16"
+        text = "Изменение: $POP_CHANGE%$"
     }
     
-    # Population Change Rate Display
-    containerWindowType = {
-        name = "population_change_container"
-        position = { x = 20 y = 100 }
-        size = { width = 560 height = 40 }
-        text = "Weekly Change: [?Root.population_change_rate|%+-]"
-        font = "malgun_goth_16"
-        color = { 1 1 1 1 }
+    # Необходимые ТНП фабрики
+    label = {
+        name = "required_cg_label"
+        position = { x = 10 y = 110 }
+        font = "arial_16"
+        text = "Необходимо ТНП фабрик: $REQUIRED_CG$"
     }
     
-    # Required CG Factories Display
-    containerWindowType = {
-        name = "required_cg_container"
-        position = { x = 20 y = 150 }
-        size = { width = 560 height = 40 }
-        text = "Required CG Factories: [?Root.required_cg_factories|Y]"
-        font = "malgun_goth_16"
-        color = { 1 1 1 1 }
+    # Текущий процент ТНП
+    label = {
+        name = "current_cg_label"
+        position = { x = 10 y = 140 }
+        font = "arial_16"
+        text = "Текущий ТНП: $CURRENT_CG%"
     }
     
-    # Current CG Factor Display
-    containerWindowType = {
-        name = "current_cg_container"
-        position = { x = 20 y = 200 }
-        size = { width = 560 height = 40 }
-        text = "Current CG Factor: [?Root.current_cg_factor|%]"
-        font = "malgun_goth_16"
-        color = { 1 1 1 1 }
+    # Минимальный процент ТНП
+    label = {
+        name = "min_cg_label"
+        position = { x = 10 y = 170 }
+        font = "arial_16"
+        text = "Минимальный ТНП: $MIN_CG%"
     }
     
-    # Minimum CG Factor (from base game)
-    containerWindowType = {
-        name = "min_cg_container"
-        position = { x = 20 y = 240 }
-        size = { width = 560 height = 40 }
-        text = "Minimum CG Factor: [?Root.base_consumer_goods_factor|%]"
-        font = "malgun_goth_16"
-        color = { 1 1 1 1 }
-    }
-    
-    # Slider Label
-    containerWindowType = {
-        name = "slider_label"
-        position = { x = 20 y = 290 }
-        size = { width = 200 height = 20 }
-        text = "Adjust CG Factor:"
-        font = "malgun_goth_14"
-        color = { 1 1 1 1 }
-    }
-    
-    # Slider for adjusting CG factor
+    # Ползунок для изменения ТНП
     slider = {
-        name = "cg_factor_slider"
-        position = { x = 20 y = 315 }
-        size = { width = 400 height = 20 }
-        minvalue = 0
-        maxvalue = 100
-        step = 1
-        variable = "cg_slider_value"
-        onchange = ""
+        name = "cg_slider"
+        position = { x = 10 y = 210 }
+        width = 300
+        min_value = 0
+        max_value = 100
+        step_size = 1
+        variable = "consumer_goods_factor_percent"
+        on_change = "update_consumer_goods"
     }
     
-    # Slider value display
-    containerWindowType = {
-        name = "slider_value"
-        position = { x = 430 y = 315 }
-        size = { width = 100 height = 20 }
-        text = "[?Root.cg_slider_value|%]"
-        font = "malgun_goth_14"
-        color = { 1 1 1 1 }
-    }
-    
-    # Apply button
-    textButton = {
-        name = "apply_button"
-        position = { x = 20 y = 355 }
-        size = { width = 150 height = 30 }
-        text = "Apply Changes"
-        font = "malgun_goth_14"
-        color = { 1 1 1 1 }
-        effect = "apply_cg_factor_change"
-    }
-    
-    # Reset to minimum button
-    textButton = {
-        name = "reset_button"
-        position = { x = 180 y = 355 }
-        size = { width = 150 height = 30 }
-        text = "Reset to Minimum"
-        font = "malgun_goth_14"
-        color = { 1 1 1 1 }
-        effect = "reset_cg_to_minimum"
-    }
-    
-    # Info text
-    containerWindowType = {
-        name = "info_text"
-        position = { x = 20 y = 400 }
-        size = { width = 560 height = 40 }
-        text = "Note: You cannot set CG factor below the base requirement. Higher CG allocation increases population growth."
-        font = "malgun_goth_11"
-        color = { 0.8 0.8 0.8 1 }
+    # Кнопка закрытия
+    button = {
+        name = "close_button"
+        position = { x = 200 y = 350 }
+        width = 100
+        height = 30
+        text = "Закрыть"
+        action = "close_population_window"
     }
 }

@@ -1,154 +1,148 @@
+# Событие расчёта населения (еженедельно)
 namespace = population
 
-# Weekly population calculation event
 country_event = {
     id = population.1
-    title = "Population Weekly Update"
-    desc = "Calculating population changes..."
-    picture = GFX_report_event_people_speaking
+    title = "population.1.title"
+    desc = "population.1.desc"
+    picture = GFX_report_event_civilians
     
     is_triggered_only = yes
     
     immediate = {
-        log = "[Root.GetName]: Running weekly population calculation"
-        
-        # Calculate total population from all states
-        set_variable = { total_population = 0 }
+        # Расчёт текущего населения по всем states
+        set_variable = { var = total_population value = 0 }
         
         every_owned_state = {
-            limit = { is_core_of = ROOT }
-            add_to_variable = { root.total_population = this.state_population }
-        }
-        
-        # Calculate required CG factories (1 factory per 1M population)
-        set_variable = { required_cg_factories = total_population }
-        multiply_variable = { required_cg_factories = 0.001 }
-        round_variable = required_cg_factories
-        
-        # Get base consumer goods factor from game mechanics
-        set_variable = { base_consumer_goods_factor = consumer_goods_factor }
-        multiply_variable = { base_consumer_goods_factor = 100 }
-        
-        # Initialize slider value if not set
-        if = {
-            limit = { NOT = { has_variable = cg_slider_value } }
-            set_variable = { cg_slider_value = base_consumer_goods_factor }
-        }
-        
-        # Ensure slider cannot go below base requirement
-        if = {
-            limit = {
-                check_variable = { cg_slider_value < base_consumer_goods_factor }
+            add_to_variable = { 
+                target = root.total_population 
+                value = THIS.populations 
             }
-            set_variable = { cg_slider_value = base_consumer_goods_factor }
         }
         
-        # Set current CG factor from slider
-        set_variable = { current_cg_factor = cg_slider_value }
-        
-        # Calculate population change rate based on CG surplus/deficit
-        set_variable = { cg_surplus = current_cg_factor }
-        subtract_variable = { var = cg_surplus value = base_consumer_goods_factor }
-        
-        # Population change: +1% max at +10% CG surplus, -1% max at -10% CG deficit
-        set_variable = { population_change_rate = cg_surplus }
-        multiply_variable = { population_change_rate = 0.1 }
-        clamp_variable = {
-            var = population_change_rate
-            min = -1
-            max = 1
+        # Расчёт необходимого количества ТНП фабрик (1 фабрика на 1 млн населения)
+        set_variable = { 
+            var = required_cg_factories 
+            value = total_population 
+        }
+        divide_variable = { 
+            var = required_cg_factories 
+            value = 1000000 
         }
         
-        log = "[Root.GetName]: Total Pop=[?total_population] Required CG=[?required_cg_factories] Change Rate=[?population_change_rate]%"
+        # Получение текущего фактора ТНП
+        set_variable = { 
+            var = current_cg_factor 
+            value = consumer_goods_required_factories 
+        }
+        
+        # Расчёт изменения населения
+        # Если ТНП > необходимо - рост, если < - спад
+        set_variable = { 
+            var = cg_difference 
+            value = current_cg_factor 
+        }
+        subtract_from_variable = { 
+            var = cg_difference 
+            value = required_cg_factories 
+        }
+        
+        # Расчёт процента изменения (максимум +/- 1% в неделю)
+        set_variable = { 
+            var = pop_change_percent 
+            value = cg_difference 
+        }
+        multiply_variable = { 
+            var = pop_change_percent 
+            value = 0.01 
+        }
+        clamp_variable = { 
+            var = pop_change_percent 
+            min = -0.01 
+            max = 0.01 
+        }
+        
+        # Применение изменения к населению каждого state
+        every_owned_state = {
+            set_variable = { 
+                var = state_pop_change 
+                value = root.pop_change_percent 
+            }
+            multiply_variable = { 
+                var = state_pop_change 
+                value = THIS.populations 
+            }
+            add_to_variable = { 
+                var = populations 
+                value = state_pop_change 
+            }
+        }
     }
     
-    option = {
+    options = {
         name = "OK"
     }
 }
 
-# Monthly population update - apply changes to states
+# Событие обновления интерфейса
 country_event = {
     id = population.2
-    title = "Monthly Population Update"
-    desc = "Applying population changes to states..."
-    picture = GFX_report_event_people_speaking
+    title = "population.2.title"
+    desc = "population.2.desc"
     
     is_triggered_only = yes
     
     immediate = {
-        log = "[Root.GetName]: Running monthly population update"
+        # Обновление переменных для GUI
+        set_variable = { 
+            var = gui_current_pop 
+            value = total_population 
+        }
         
-        # Apply population change to each state proportionally
-        every_owned_state = {
-            limit = {
-                is_core_of = ROOT
-                has_variable = state_population
-            }
-            
-            # Calculate change for this state
-            set_temp_variable = { state_change = state_population }
-            multiply_variable = { state_change = root.population_change_rate }
-            multiply_variable = { state_change = 0.01 }
-            round_variable = state_change
-            
-            # Apply change
-            add_to_variable = { state_population = state_change }
-            
-            # Ensure population doesn't go negative
-            if = {
-                limit = { check_variable = { state_population < 1000 } }
-                set_variable = { state_population = 1000 }
-            }
-            
-            log = "[This.GetName]: Pop changed by [?state_change] to [?state_population]"
+        set_variable = { 
+            var = gui_pop_change 
+            value = pop_change_percent 
+        }
+        multiply_variable = { 
+            var = gui_pop_change 
+            value = 100 
+        }
+        
+        set_variable = { 
+            var = gui_required_cg 
+            value = required_cg_factories 
+        }
+        
+        set_variable = { 
+            var = gui_current_cg 
+            value = current_cg_factor 
+        }
+        
+        set_variable = { 
+            var = gui_min_cg 
+            value = min_consumer_goods_factor 
         }
     }
     
-    option = {
+    options = {
         name = "OK"
     }
 }
 
-# Startup event - initialize variables
+# Событие изменения процента ТНП
 country_event = {
     id = population.3
-    title = "Population System Initialization"
-    desc = "Initializing population variables..."
-    picture = GFX_report_event_people_speaking
+    title = "population.3.title"
+    desc = "population.3.desc"
     
     is_triggered_only = yes
     
     immediate = {
-        log = "[Root.GetName]: Initializing population system"
-        
-        # Initialize total population from states
-        set_variable = { total_population = 0 }
-        
-        every_owned_state = {
-            limit = { is_core_of = ROOT }
-            set_variable = { state_population = this.state_population }
-            add_to_variable = { root.total_population = state_population }
-        }
-        
-        # Calculate initial required CG
-        set_variable = { required_cg_factories = total_population }
-        multiply_variable = { required_cg_factories = 0.001 }
-        round_variable = required_cg_factories
-        
-        # Set base CG factor
-        set_variable = { base_consumer_goods_factor = consumer_goods_factor }
-        multiply_variable = { base_consumer_goods_factor = 100 }
-        
-        # Initialize slider
-        set_variable = { cg_slider_value = base_consumer_goods_factor }
-        set_variable = { current_cg_factor = base_consumer_goods_factor }
-        set_variable = { population_change_rate = 0 }
-        
-        log = "[Root.GetName]: Population system initialized. Total Pop=[?total_population]"
+        # Установка нового процента ТНП из переменной
+        set_consumer_goods_factor = consumer_goods_factor_percent
     }
     
-    option = {
+    options = {
         name = "OK"
     }
 }
