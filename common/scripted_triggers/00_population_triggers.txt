@@ -1,0 +1,22 @@
+# Скриптовый триггер для проверки возможности уменьшения ТНП
+can_decrease_cic_trigger = {
+	custom_trigger_tooltip = {
+		tooltip = "CAN_DECREASE_CIC_TOOLTIP"
+		check_variable = { population.cic_percentage > population.cic_min_percentage }
+	}
+}
+
+# Скриптовый триггер для проверки необходимости увеличения населения
+needs_population_increase_trigger = {
+	check_variable = { population.cic_difference > 0 }
+}
+
+# Скриптовый триггер для проверки недостатка ТНП
+has_cic_deficit_trigger = {
+	check_variable = { population.cic_difference < 0 }
+}
+
+# Скриптовый триггер для проверки стабильного населения
+has_stable_population_trigger = {
+	check_variable = { population.cic_difference = 0 }
+}

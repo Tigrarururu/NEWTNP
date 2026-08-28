@@ -1,0 +1,14 @@
+decision_categories = {
+	population_management_category = {
+		icon = generic_civilian
+		allowed = {
+			always = yes
+		}
+		
+		visible = {
+			always = yes
+		}
+		
+		picture = GFX_generic_civilian_factories
+	}
+}

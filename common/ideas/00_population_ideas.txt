@@ -1,0 +1,20 @@
+ideas = {
+	# Динамическая идея для отслеживания процента ТНП
+	population_cic_tracker = {
+		allowed = {
+			always = yes
+		}
+		
+		allowed_to_remove = {
+			always = no
+		}
+		
+		remove_on_death = yes
+		
+		consumer_goods_factor = 0  # Базовое значение, изменяется через скрипты
+		
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

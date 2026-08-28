@@ -1,0 +1,25 @@
+on_actions = {
+	# Еженедельный пульс для подсчёта населения
+	on_weekly_pulse = {
+		effect = {
+			# Вызов скриптового эффекта для расчёта населения по провинциям
+			calculate_population_change_effect = yes
+		}
+	}
+
+	# При старте игры - инициализация переменных населения
+	on_startup = {
+		effect = {
+			# Инициализация глобальных переменных для системы населения
+			init_population_system_effect = yes
+			
+			# Добавление идеи-трекера для всех стран
+			every_country = {
+				limit = {
+					exists = yes
+				}
+				add_ideas = population_cic_tracker
+			}
+		}
+	}
+}

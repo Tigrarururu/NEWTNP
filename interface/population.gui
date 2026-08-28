@@ -1,0 +1,253 @@
+guiTypes = {
+
+	# Кнопка "Население" в верхнем баре
+	containerWindowType = {
+		name = "population_topbar_container"
+		position = { x= 280 y = 5 }
+		clipping = no
+		size = { width=120 height=30 }
+		Orientation = UPPER_LEFT
+
+		background = {
+			name = "population_bg"
+			quadTextureSprite ="GFX_generic_box_smallest"
+		}
+
+		iconType = {
+			name = "population_icon"
+			spriteType = "GFX_manpower_icon"
+			position = { x= 5 y = 5 }
+			Orientation = "UPPER_LEFT"
+		}
+
+		buttonType = {
+			name = "population_button"
+			quadTextureSprite = "GFX_tiled_window_transparent"
+			position = { x= 0 y = 0 }
+			size = { width=120 height=30 }
+			clicksound = click_default
+			oversound = ui_menu_over
+		}
+
+		instantTextBoxType = {
+			name = "population_value"
+			position = { x= 30 y = 5 }
+			font = "hoi_18mbs"
+			text = "0"
+			format = left
+			maxWidth = 85
+			maxHeight = 24
+			fixedsize = yes
+		}
+	}
+
+	# Окно интерфейса управления населением
+	containerWindowType = {
+		name = "population_window"
+		position = { x= 50%% y= 50%% }
+		size = { width=600 height=400 }
+		moveable = yes
+		exclusive = yes
+		pinned = no
+
+		background = {
+			name = "population_window_background"
+			quadTextureSprite = "GFX_standard_window"
+		}
+
+		# Заголовок окна
+		instantTextBoxType = {
+			name = "population_window_title"
+			position = { x= 20 y = 15 }
+			font = "hoi_20b"
+			text = "POPULATION_TITLE"
+			format = left
+			maxWidth = 400
+			maxHeight = 30
+		}
+
+		# Кнопка закрытия
+		buttonType = {
+			name = "population_close_button"
+			quadTextureSprite = "GFX_std_button_x"
+			position = { x= -25 y = 10 }
+			Orientation = "UPPER_RIGHT"
+			clicksound = click_close
+		}
+
+		# Текущее население страны
+		containerWindowType = {
+			name = "population_info_container"
+			position = { x= 20 y = 50 }
+			size = { width=560 height=80 }
+
+			instantTextBoxType = {
+				name = "population_current_label"
+				position = { x= 0 y = 0 }
+				font = "hoi_18b"
+				text = "POPULATION_CURRENT_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+
+			instantTextBoxType = {
+				name = "population_current_value"
+				position = { x= 0 y = 30 }
+				font = "hoi_24b"
+				text = "0"
+				format = left
+				maxWidth = 560
+				maxHeight = 30
+			}
+
+			instantTextBoxType = {
+				name = "population_change_label"
+				position = { x= 0 y = 60 }
+				font = "hoi_16mbs"
+				text = "POPULATION_CHANGE_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+		}
+
+		# Информация о требуемом ТНП
+		containerWindowType = {
+			name = "cic_required_container"
+			position = { x= 20 y = 140 }
+			size = { width=560 height=80 }
+
+			instantTextBoxType = {
+				name = "cic_required_label"
+				position = { x= 0 y = 0 }
+				font = "hoi_18b"
+				text = "CIC_REQUIRED_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+
+			instantTextBoxType = {
+				name = "cic_required_value"
+				position = { x= 0 y = 30 }
+				font = "hoi_24b"
+				text = "0"
+				format = left
+				maxWidth = 560
+				maxHeight = 30
+			}
+
+			instantTextBoxType = {
+				name = "cic_ratio_label"
+				position = { x= 0 y = 60 }
+				font = "hoi_16mbs"
+				text = "CIC_RATIO_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+		}
+
+		# Ползунок и кнопки управления ТНП
+		containerWindowType = {
+			name = "cic_control_container"
+			position = { x= 20 y = 230 }
+			size = { width=560 height=100 }
+
+			instantTextBoxType = {
+				name = "cic_control_label"
+				position = { x= 0 y = 0 }
+				font = "hoi_18b"
+				text = "CIC_CONTROL_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+
+			# Поле ввода текущего процента ТНП
+			editBoxType = {
+				name = "cic_percentage_edit"
+				position = { x= 0 y = 30 }
+				size = { width=80 height=30 }
+				font = "hoi_18mbs"
+				maxChar = 5
+				background = "GFX_textbox_background"
+			}
+
+			instantTextBoxType = {
+				name = "cic_percentage_sign"
+				position = { x= 85 y = 35 }
+				font = "hoi_18mbs"
+				text = "%"
+				format = left
+				maxWidth = 20
+				maxHeight = 24
+			}
+
+			# Кнопка уменьшения ТНП
+			buttonType = {
+				name = "cic_decrease_button"
+				quadTextureSprite = "GFX_zoom_out"
+				position = { x= 120 y = 30 }
+				clicksound = click_default
+				oversound = ui_menu_over
+			}
+
+			# Кнопка увеличения ТНП
+			buttonType = {
+				name = "cic_increase_button"
+				quadTextureSprite = "GFX_zoom_in"
+				position = { x= 160 y = 30 }
+				clicksound = click_default
+				oversound = ui_menu_over
+			}
+
+			# Ползунок ТНП
+			sliderType = {
+				name = "cic_slider"
+				position = { x= 0 y = 70 }
+				size = { width=400 height=20 }
+				minValue = 0.0
+				maxValue = 1.0
+				stepSize = 0.01
+				background = "GFX_slider_background"
+				knob = "GFX_slider_knob"
+			}
+
+			instantTextBoxType = {
+				name = "cic_min_label"
+				position = { x= 0 y = 95 }
+				font = "hoi_14mbs"
+				text = "CIC_MIN_LABEL"
+				format = left
+				maxWidth = 200
+				maxHeight = 20
+			}
+		}
+
+		# Информация по провинциям
+		containerWindowType = {
+			name = "province_population_container"
+			position = { x= 20 y = 340 }
+			size = { width=560 height=50 }
+
+			instantTextBoxType = {
+				name = "province_population_label"
+				position = { x= 0 y = 0 }
+				font = "hoi_16b"
+				text = "PROVINCE_POPULATION_LABEL"
+				format = left
+				maxWidth = 560
+				maxHeight = 24
+			}
+
+			listBoxType = {
+				name = "province_population_list"
+				position = { x= 0 y = 25 }
+				size = { width=560 height=25 }
+				background = "GFX_listbox_background"
+			}
+		}
+	}
+}
