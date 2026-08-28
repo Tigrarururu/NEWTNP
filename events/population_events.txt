@@ -1,0 +1,44 @@
+namespace = population
+
+# Событие для обновления интерфейса населения (еженедельно)
+country_event = {
+	id = population.1
+	title = "Население - обновление"
+	desc = "Еженедельный расчёт населения"
+	picture = GFX_report_event_worker
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		# Расчёт изменения населения вызывается через on_weekly_pulse
+	}
+	
+	option = {
+		name = "OK"
+	}
+}
+
+# Событие при изменении процента ТНП через интерфейс
+country_event = {
+	id = population.2
+	title = "Изменение процента ТНП"
+	desc = "Процент фабрик народного потребления изменён"
+	picture = GFX_report_event_factory
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		# Применение нового процента ТНП
+		if = {
+			limit = {
+				check_variable = { population.cic_percentage > population.cic_min_percentage }
+			}
+			# Здесь должна быть логика применения через идеи или решения
+			# В HOI4 1.18+ прямое изменение consumer_goods_factor возможно только через идеи
+		}
+	}
+	
+	option = {
+		name = "OK"
+	}
+}

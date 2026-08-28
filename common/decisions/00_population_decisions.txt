@@ -1,0 +1,121 @@
+decisions = {
+	# Решение для увеличения процента ТНП на 1%
+	increase_cic_percentage_decision = {
+		icon = generic_civilian_factories
+		
+		available = {
+			check_variable = { population.cic_percentage < 1.0 }
+		}
+		
+		visible = {
+			always = yes
+		}
+		
+		fire_only_once = no
+		
+		days_remove = 0
+		
+		cost = 0
+		
+		complete_effect = {
+			add_to_variable = { population.cic_percentage = 0.01 }
+			if = {
+				limit = {
+					check_variable = { population.cic_percentage > 1.0 }
+				}
+				set_variable = { population.cic_percentage = 1.0 }
+			}
+			
+			# Применение изменения через смену идеи (требует дополнительной реализации)
+			country_event = { id = population.2 }
+		}
+		
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	
+	# Решение для уменьшения процента ТНП на 1%
+	decrease_cic_percentage_decision = {
+		icon = generic_civilian_factories
+		
+		available = {
+			check_variable = { population.cic_percentage > population.cic_min_percentage }
+		}
+		
+		visible = {
+			always = yes
+		}
+		
+		fire_only_once = no
+		
+		days_remove = 0
+		
+		cost = 0
+		
+		complete_effect = {
+			subtract_variable_from = { 
+				temp_var = 0.01
+				target = population.cic_percentage
+			}
+			if = {
+				limit = {
+					check_variable = { population.cic_percentage < population.cic_min_percentage }
+				}
+				set_variable = { population.cic_percentage = population.cic_min_percentage }
+			}
+			
+			# Применение изменения через смену идеи (требует дополнительной реализации)
+			country_event = { id = population.2 }
+		}
+		
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	
+	# Решение для установки точного процента ТНП (через консоль или скрипт)
+	set_cic_percentage_decision = {
+		icon = generic_civilian_factories
+		
+		available = {
+			has_variable = population.input_cic_percentage
+		}
+		
+		visible = {
+			always = no  # Скрыто, используется только через скрипты
+		}
+		
+		fire_only_once = no
+		
+		days_remove = 0
+		
+		cost = 0
+		
+		complete_effect = {
+			set_variable = { 
+				population.cic_percentage = population.input_cic_percentage 
+			}
+			
+			# Проверка границ
+			if = {
+				limit = {
+					check_variable = { population.cic_percentage < population.cic_min_percentage }
+				}
+				set_variable = { population.cic_percentage = population.cic_min_percentage }
+			}
+			if = {
+				limit = {
+					check_variable = { population.cic_percentage > 1.0 }
+				}
+				set_variable = { population.cic_percentage = 1.0 }
+			}
+			
+			country_event = { id = population.2 }
+		}
+		
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

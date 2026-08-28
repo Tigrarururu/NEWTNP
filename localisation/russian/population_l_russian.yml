@@ -1,0 +1,38 @@
+l_russian:
+	# Заголовок окна
+	POPULATION_TITLE: "Население"
+	
+	# Информация о текущем населении
+	POPULATION_CURRENT_LABEL: "Текущее население:"
+	POPULATION_CURRENT_VALUE: "[?population.total_population|Y0]"
+	POPULATION_CHANGE_LABEL: "Изменение населения: [?population.change_percent|%+-]"
+	
+	# Информация о требуемом ТНП
+	CIC_REQUIRED_LABEL: "Требуется фабрик ТНП:"
+	CIC_REQUIRED_VALUE: "[?population.required_cic|Y0]"
+	CIC_RATIO_LABEL: "Соотношение: 1 млн. населения на 1 фабрику ТНП"
+	CIC_CURRENT_LABEL: "Текущий процент ТНП: [?population.cic_percentage|%0]"
+	CIC_MIN_LABEL: "Минимальный процент: [?population.cic_min_percentage|%0]"
+	
+	# Управление ТНП
+	CIC_CONTROL_LABEL: "Управление процентом ТНП:"
+	CIC_PERCENTAGE_TOOLTIP: "Установить процент фабрик для товаров народного потребления"
+	CIC_INCREASE_BUTTON_TOOLTIP: "Увеличить процент ТНП на 1%"
+	CIC_DECREASE_BUTTON_TOOLTIP: "Уменьшить процент ТНП на 1% (не ниже минимального)"
+	CIC_SLIDER_TOOLTIP: "Перетащите для изменения процента ТНП"
+	
+	# Информация по провинциям
+	PROVINCE_POPULATION_LABEL: "Население по провинциям:"
+	PROVINCE_POPULATION_ENTRY: "§G[This.GetName]§!: [?This.population_current|Y0] чел."
+	
+	# Подсказки
+	CAN_DECREASE_CIC_TOOLTIP: "Нельзя уменьшить процент ТНП ниже базового значения"
+	POPULATION_GROWING_TOOLTIP: "Население растёт из-за избытка ТНП"
+	POPULATION_DECLINING_TOOLTIP: "Население падает из-за недостатка ТНП"
+	POPULATION_STABLE_TOOLTIP: "Население стабильно"
+	
+	# Кнопка в топбаре
+	POPULATION_TOPBAR_TOOLTIP: "Открыть управление населением\nТекущее население: [?population.total_population|Y0]\nИзменение: [?population.change_percent|%+-]"
+	
+	# Кнопка меню
+	POPULATION_BTN: "Население"

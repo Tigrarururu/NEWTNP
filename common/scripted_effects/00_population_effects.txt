@@ -1,0 +1,225 @@
+# Инициализация системы населения
+init_population_system_effect = {
+	every_country = {
+		limit = {
+			exists = yes
+		}
+		# Установка базового процента ТНП (из фактора фабрик народного потребления)
+		set_variable = { population.cic_percentage = consumer_goods_factor }
+		set_variable = { population.cic_min_percentage = consumer_goods_factor }
+		
+		# Соотношение: 1 миллион населения на 1 фабрику ТНП
+		set_variable = { population.population_per_cic = 1000000 }
+		
+		# Расчёт текущего населения по всем провинциям
+		calculate_total_population_effect = yes
+		
+		# Расчёт требуемого количества ТНП
+		calculate_required_cic_effect = yes
+	}
+}
+
+# Подсчёт общего населения страны
+calculate_total_population_effect = {
+	set_variable = { population.total_population = 0 }
+	
+	every_owned_state = {
+		limit = {
+			is_controlled_by = ROOT
+		}
+		# Получение населения провинции (в HOI4 manpower - это людские ресурсы)
+		# Используем state_population как переменную
+		add_to_variable = { 
+			root.population.total_population = PREV.manpower 
+		}
+		
+		# Сохранение населения в переменной провинции для отслеживания
+		PREV = {
+			set_variable = { state.population_current = manpower }
+		}
+	}
+}
+
+# Расчёт требуемого количества фабрик ТНП
+calculate_required_cic_effect = {
+	# Требуемое количество ТНП = население / 1000000
+	if = {
+		limit = {
+			check_variable = { population.total_population > 0 }
+		}
+		set_variable = { 
+			population.required_cic = population.total_population 
+		}
+		divide_variable = { population.required_cic = population.population_per_cic }
+		round_variable = population.required_cic
+	}
+	else = {
+		set_variable = { population.required_cic = 0 }
+	}
+	
+	# Расчёт текущего количества доступных гражданских фабрик для ТНП
+	# total_civilian_factories - общее количество, consumer_goods_factor - процент
+	set_variable = { 
+		population.current_cic_for_consumer = total_civilian_factories 
+	}
+	multiply_variable = { population.current_cic_for_consumer = consumer_goods_factor }
+}
+
+# Основной эффект еженедельного расчёта изменения населения
+calculate_population_change_effect = {
+	every_country = {
+		limit = {
+			exists = yes
+			is_ai = no  # Только для игрока, или можно убрать для всех
+		}
+		
+		# Обновление общего населения
+		calculate_total_population_effect = yes
+		
+		# Обновление требуемого ТНП
+		calculate_required_cic_effect = yes
+		
+		# Расчёт разницы между текущим и требуемым ТНП
+		set_variable = { population.cic_difference = population.current_cic_for_consumer }
+		subtract_variable = { population.cic_difference = population.required_cic }
+		
+		# Расчёт процента изменения населения
+		# Если разница положительная - население растёт, отрицательная - падает
+		if = {
+			limit = {
+				check_variable = { population.cic_difference > 0 }
+			}
+			# Избыток ТНП - население растёт
+			set_variable = { population.growth_rate = population.cic_difference }
+			divide_variable = { population.growth_rate = population.required_cic }
+			multiply_variable = { population.growth_rate = 0.02 }  # 2% роста за неделю на единицу избытка
+			
+			apply_population_growth_effect = yes
+		}
+		else_if = {
+			limit = {
+				check_variable = { population.cic_difference < 0 }
+			}
+			# Недостаток ТНП - население падает
+			set_variable = { population.decline_rate = population.cic_difference }
+			multiply_variable = { population.decline_rate = -1 }
+			divide_variable = { population.decline_rate = population.required_cic }
+			multiply_variable = { population.decline_rate = 0.02 }  # 2% падения за неделю на единицу недостатка
+			
+			apply_population_decline_effect = yes
+		}
+		
+		# Сохранение процента изменения для отображения в интерфейсе
+		if = {
+			limit = {
+				check_variable = { population.growth_rate > 0 }
+			}
+			set_variable = { population.change_percent = population.growth_rate }
+		}
+		else_if = {
+			limit = {
+				check_variable = { population.decline_rate > 0 }
+			}
+			set_variable = { population.change_percent = population.decline_rate }
+			multiply_variable = { population.change_percent = -1 }
+		}
+		else = {
+			set_variable = { population.change_percent = 0 }
+		}
+	}
+}
+
+# Применение роста населения по провинциям
+apply_population_growth_effect = {
+	every_owned_state = {
+		limit = {
+			is_controlled_by = ROOT
+			manpower > 0
+		}
+		
+		# Расчёт прироста населения в провинции пропорционально текущему населению
+		set_variable = { state.population_growth = manpower }
+		multiply_variable = { state.population_growth = root.population.growth_rate }
+		round_variable = state.population_growth
+		
+		# Добавление населения (через добавление manpower)
+		add_manpower = state.population_growth
+		
+		# Обновление переменной провинции
+		set_variable = { state.population_current = manpower }
+	}
+}
+
+# Применение падения населения по провинциям
+apply_population_decline_effect = {
+	every_owned_state = {
+		limit = {
+			is_controlled_by = ROOT
+			manpower > 0
+		}
+		
+		# Расчёт потери населения в провинции пропорционально текущему населению
+		set_variable = { state.population_loss = manpower }
+		multiply_variable = { state.population_loss = root.population.decline_rate }
+		round_variable = state.population_loss
+		
+		# Убывание населения (через уменьшение manpower)
+		add_manpower = -1
+		multiply_variable = { state.population_loss = -1 }
+		add_manpower = state.population_loss
+		
+		# Обновление переменной провинции
+		set_variable = { state.population_current = manpower }
+	}
+}
+
+# Эффект увеличения процента ТНП
+increase_cic_percentage_effect = {
+	# Получение текущего значения из переменной
+	set_variable = { population.temp_increase = 0.01 }
+	add_to_variable = { population.cic_percentage = population.temp_increase }
+	
+	# Проверка на максимальное значение (не больше 100%)
+	if = {
+		limit = {
+			check_variable = { population.cic_percentage > 1.0 }
+		}
+		set_variable = { population.cic_percentage = 1.0 }
+	}
+	
+	# Примечание: фактическое изменение consumer_goods_factor требует использования решений или идей
+	# В данной реализации мы только отслеживаем желаемый процент
+}
+
+# Эффект уменьшения процента ТНП
+decrease_cic_percentage_effect = {
+	# Получение текущего значения из переменной
+	set_variable = { population.temp_decrease = 0.01 }
+	subtract_variable_from = { population.temp_decrease = population.cic_percentage }
+	
+	# Проверка на минимальное значение (не меньше базового consumer_goods_factor)
+	if = {
+		limit = {
+			check_variable = { population.cic_percentage < population.cic_min_percentage }
+		}
+		set_variable = { population.cic_percentage = population.cic_min_percentage }
+	}
+}
+
+# Эффект установки процента ТНП из поля ввода
+set_cic_percentage_from_input_effect = {
+	# Значение должно быть передано через скриптовый триггер или команду консоли
+	# Минимальная проверка
+	if = {
+		limit = {
+			check_variable = { population.cic_percentage < population.cic_min_percentage }
+		}
+		set_variable = { population.cic_percentage = population.cic_min_percentage }
+	}
+	if = {
+		limit = {
+			check_variable = { population.cic_percentage > 1.0 }
+		}
+		set_variable = { population.cic_percentage = 1.0 }
+	}
+}
