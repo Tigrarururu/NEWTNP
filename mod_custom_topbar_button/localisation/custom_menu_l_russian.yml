@@ -1,0 +1,39 @@
+l_russian:
+ # Кнопка в топбаре
+ CUSTOM_MENU_TOOLTIP:0 "Открыть кастомное меню"
+ 
+ # Заголовок окна
+ CUSTOM_MENU_TITLE:0 "Мое Кастомное Меню"
+ 
+ # Информация
+ CUSTOM_MENU_INFO:0 "Здесь вы можете отображать любую информацию и добавлять кнопки для действий.\n\nНастройте этот текст и кнопки под свои нужды!"
+ 
+ # Кнопки
+ CUSTOM_BUTTON_1:0 "Кнопка 1"
+ CUSTOM_BUTTON_1_TOOLTIP:0 "Описание действия кнопки 1"
+ 
+ CUSTOM_BUTTON_2:0 "Кнопка 2"
+ CUSTOM_BUTTON_2_TOOLTIP:0 "Описание действия кнопки 2"
+ 
+ CUSTOM_BUTTON_3:0 "Кнопка 3"
+ CUSTOM_BUTTON_3_TOOLTIP:0 "Описание действия кнопки 3"
+
+l_english:
+ # Topbar button
+ CUSTOM_MENU_TOOLTIP:0 "Open Custom Menu"
+ 
+ # Window title
+ CUSTOM_MENU_TITLE:0 "My Custom Menu"
+ 
+ # Info text
+ CUSTOM_MENU_INFO:0 "Here you can display any information and add buttons for actions.\n\nConfigure this text and buttons to your needs!"
+ 
+ # Buttons
+ CUSTOM_BUTTON_1:0 "Button 1"
+ CUSTOM_BUTTON_1_TOOLTIP:0 "Button 1 action description"
+ 
+ CUSTOM_BUTTON_2:0 "Button 2"
+ CUSTOM_BUTTON_2_TOOLTIP:0 "Button 2 action description"
+ 
+ CUSTOM_BUTTON_3:0 "Button 3"
+ CUSTOM_BUTTON_3_TOOLTIP:0 "Button 3 action description"
